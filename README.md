@@ -30,10 +30,14 @@ Large codebases are hard to navigate by hand, especially when tracing execution,
 
 ## Screenshots
 
-![DevMate AI Home Page](docs/images/homepage.png)
-![Your Codebade -- Repository](docs/images/repository.png)
+### Home page
+![DevMate AI home page](docs/screenshots/homepage.png)
 
-![CODEBASE Q&A -- Answer with source citations](docs/images/ans.png)
+### Repository overview
+![Connected repository overview](docs/screenshots/repository.png)
+
+### Codebase Q&A with source citations
+![Codebase Q&A answer with source citations](docs/screenshots/ans.png)
 
 ## Table of Contents
 
