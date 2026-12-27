@@ -1,12 +1,44 @@
 
 """Maintains conversation history for repository Q&A."""
-
+import re
 from collections import defaultdict
 from typing import Any
 
 
 class ConversationContext:
     """Manage recent conversation history for multiple sessions."""
+
+    @staticmethod
+    def is_followup_question(question: str) -> bool:
+        """Detect questions that depend on previous conversation."""
+
+        question = question.lower().strip()
+
+        patterns = [
+            r"\bthis\b",
+            r"\bthat\b",
+            r"\bthese\b",
+            r"\bthose\b",
+            r"\bit\b",
+            r"\bthey\b",
+            r"\bits\b",
+            r"\btheir\b",
+            r"\babove\b",
+            r"\bprevious\b",
+            r"^and\b",
+            r"^what about\b",
+            r"^why\??$",
+            r"^how\??$",
+            r"^explain more\b",
+            r"^tell me more\b",
+            r"^continue\b",
+            r"^give an example\b",
+        ]
+
+        return any(
+            re.search(pattern, question)
+            for pattern in patterns
+        )
 
     def __init__(self, max_turns: int = 5):
         if max_turns < 1:

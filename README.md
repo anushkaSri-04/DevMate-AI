@@ -1,485 +1,423 @@
+<div align="center">
+
 # DevMate AI
 
-**A read-only, repository-aware AI coding assistant that combines static code analysis (Python AST) with Retrieval-Augmented Generation (RAG) to answer natural-language questions about a GitHub repository, grounded in its actual source code. Fully containerised with Docker and validated by a GitHub Actions CI pipeline.**
+**A repository-aware AI coding assistant for Python codebases**
 
-<!-- ![Python](https://img.shields.io/badge/Python-3.11-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688)
-![MCP](https://img.shields.io/badge/MCP-server-black)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-vector%20store-orange)
-![Gemini](https://img.shields.io/badge/Gemini-LLM-4285F4)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF)
-![Lint](https://img.shields.io/badge/lint-ruff-purple)
+Static analysis · Retrieval-augmented generation · Local language models
 
---- -->
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/Vector%20DB-ChromaDB-5A45FF)
+![Ollama](https://img.shields.io/badge/LLM-Ollama%20%7C%20Gemini-222222)
+![MCP](https://img.shields.io/badge/Protocol-MCP-6E56CF)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
-## Table of Contents
+[Repository](https://github.com/anushkaSri-04/DevMate-AI) · [CI Runs](https://github.com/anushkaSri-04/DevMate-AI/actions) · [Quick Start](#getting-started) · [Benchmarks](#retrieval-evaluation)
 
-1. [Overview](#overview)
-2. [Features](#features)
-3. [Architecture](#architecture)
-4. [How It Works](#how-it-works)
-5. [Tech Stack](#tech-stack)
-6. [Project Structure](#project-structure)
-7. [Quick Start (Docker)](#quick-start-docker)
-8. [Local Development (without Docker)](#local-development-without-docker)
-9. [Docker and Deployment Details](#docker-and-deployment-details)
-10. [CI with GitHub Actions](#ci-with-github-actions)
-11. [API Reference](#api-reference)
-12. [MCP Tools](#mcp-tools)
-13. [Example Questions](#example-questions)
-14. [Testing](#testing)
-15. [Results and Observations](#results-and-observations)
-16. [Known Limitations](#known-limitations)
-17. [Scope and Roadmap](#scope-and-roadmap)
+</div>
 
 ---
 
 ## Overview
 
-Sending an entire repository to an LLM is slow, expensive and noisy. DevMate AI instead:
+Large codebases are hard to navigate by hand, especially when tracing execution, understanding unfamiliar functions, inspecting authentication or following dependencies across files. Generic coding assistants can produce plausible answers that are not grounded in the actual repository.
 
-1. Pulls a Python repository from GitHub,
-2. Analyses it statically with Python's `ast` module (functions, classes, imports, calls, cross-file references, entry points),
-3. Splits the code into searchable chunks and indexes them in ChromaDB,
-4. Retrieves the most relevant code with **hybrid lexical + semantic search** fused using **Reciprocal Rank Fusion (RRF)**,
-5. Sends only that context to **Gemini**, and returns the answer **together with the supporting source-code evidence**.
+**DevMate AI retrieves source-code evidence from your repository before it generates an answer.** It connects to a GitHub repository, analyses its Python source, builds a searchable index and answers developer questions with source citations.
 
-DevMate is **read-only**: it explains code and never modifies the connected repository.
+> **Project status:** Feature-complete for the current milestone. Retrieval benchmarking and local CPU inference have been demonstrated. Hierarchical retrieval remains experimental.
 
-## Features
-
-- **GitHub integration**: authenticated REST client with pagination, rate-limit handling and retry with exponential backoff (`Retry-After` / `X-RateLimit-Reset` aware).
-- **Repository intelligence**: file tree, languages, important files, dependency extraction (`requirements.txt`, `pyproject.toml`) and technology categorisation.
-- **AST-based code understanding**: functions, classes, methods, imports, calls, docstrings, `__main__` guards and syntax-error detection.
-- **Cross-file analysis**: symbol index, import-binding resolution (including aliases), module-qualified call resolution, and classification of unresolved calls.
-- **Module graph and entry-point detection**: internal dependency graph; `primary_application` vs `standalone_utility` entry points.
-- **Hybrid retrieval**: lexical search for exact identifiers plus Sentence-Transformers/ChromaDB semantic search, merged with RRF.
-- **Grounded Q&A with evidence**: answers cite file paths and snippets; insufficient-context cases are reported instead of invented.
-- **Conversation memory**: follow-ups such as "Where is *it* initialised?" resolve against prior turns.
-- **FastAPI backend and web dashboard** (Overview, Repository, Ask DevMate).
-- **MCP server** exposing GitHub and repository-analysis tools to MCP-compatible clients.
-- **Dockerised deployment**: FastAPI backend and Nginx frontend orchestrated with Docker Compose, with persistent ChromaDB storage.
-- **Continuous Integration**: GitHub Actions runs the test suite and builds both Docker images on every push and pull request.
 
 ## Screenshots
 
-### Dashboard
+![DevMate AI Home Page](docs/images/homepage.png)
+![Your Codebade -- Repository](docs/images/repository.png)
 
-<p align="center">
-  <img src="docs/screenshots/dashboard.png" width="900" alt="DevMate AI dashboard: connect, analyze and index a repository">
-</p>
+![CODEBASE Q&A -- Answer with source citations](docs/images/ans.png)
 
-### Ask DevMate: grounded Q&A with source evidence
+## Table of Contents
 
-<p align="center">
-  <img src="docs/screenshots/Test1FunctionTracing.png" width="900" alt="Cross-file tracing of GitHubClient initialization and usage">
-</p>
-<p align="center"><em>Cross-file tracing: where <code>GitHubClient</code> is initialised and which functions use it.</em></p>
+- [Key Results](#key-results)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Technology Stack](#technology-stack)
+- [Getting Started](#getting-started)
+- [Usage](#usage)
+- [Retrieval Evaluation](#retrieval-evaluation)
+- [Local LLM Performance](#local-llm-performance)
+- [Testing and Deployment](#testing-and-deployment)
+- [Project Structure](#project-structure)
+- [Limitations and Roadmap](#limitations-and-roadmap)
+- [Author](#author)
 
-<p align="center">
-  <img src="docs/screenshots/chat-error-handling.png" width="900" alt="HTTP 429 error-handling flow explained with source evidence">
-</p>
-<p align="center"><em>Error handling: the full HTTP 429 retry and backoff flow.</em></p>
+## Key Results
+
+Measured on a 50-question development benchmark over this repository (without query expansion).
+
+| Retrieval method | Recall@10 | Recall@20 | Mean latency |
+| --- | ---: | ---: | ---: |
+| **Semantic** | **92%** | **98%** | **27.08 ms** |
+| Hybrid RRF (default) | 91% | 96% | 83.79 ms |
+| Hierarchical Hybrid RRF (experimental) | 76% | 82% | 114.94 ms |
+
+- **Indexed snapshot:** 63 Python files, 287 code chunks and 66 hierarchical summaries.
+- **Search-space reduction:** hierarchical routing cut semantic candidates by 87.23%, at the cost of recall.
+- **Local inference:** selected optimised runs answered in about 13–20 seconds on a CPU ([details](#local-llm-performance)).
+
+## Features
+
+### Code understanding
+
+- **GitHub integration:** fetches repository metadata, Python sources and issue information through the GitHub API.
+- **Static analysis:** uses the Python AST to discover functions, classes, imports, calls, entry points and cross-file relationships.
+- **Code indexing:** chunks source code, generates embeddings and stores vectors with source metadata in ChromaDB.
+
+### Retrieval
+
+- **Lexical search:** matches symbols, references, imports, filenames and code keywords.
+- **Semantic search:** finds relevant chunks for natural-language questions using sentence-transformer embeddings.
+- **Hybrid RRF:** fuses lexical and semantic rankings and identifies identical file/line contexts across methods.
+- **Hierarchical routing:** narrows the search through repository, module and file summaries.
+- **Query expansion:** expands abbreviations such as AST, MCP and RRF without an extra LLM call.
+
+### Answer generation
+
+- **Conversation context:** keeps session history and uses lightweight rules to tell follow-ups from independent questions.
+- **Evidence budgeting:** validates and deduplicates retrieved evidence and controls prompt size.
+- **Flexible LLM providers:** local Ollama inference or a configurable Google Gemini integration.
+
+### Interfaces
+
+- **REST API and MCP tools:** repository capabilities exposed through FastAPI and the Model Context Protocol.
+- **Web dashboard:** connect, analyse, index and query a repository from the browser.
 
 ## Architecture
 
-### Application pipeline
+```mermaid
+flowchart TD
+    subgraph Indexing
+        GH[GitHub repository] --> FETCH[Fetch Python sources]
+        FETCH --> AST[AST and cross-file analysis]
+        FETCH --> CHUNK[Code chunking]
+        CHUNK --> EMB[Sentence-transformer embeddings]
+        EMB --> VDB[(ChromaDB code index)]
+        CHUNK --> TREE[RAPTOR-inspired summary tree]
+        AST --> TREE
+        TREE --> SE[(Summary embeddings)]
+    end
 
-```
-                    USER
-                      |
-               Natural-language query
-                      |
-              Repository Q&A Engine
-                      |
-              Question processing
-                      |
-                Hybrid Retriever
-                /            \
-        Lexical search    Semantic search
-        (identifiers)     (embeddings + ChromaDB)
-                \            /
-             Result fusion (RRF)
-                      |
-              Context retrieval
-                      |
-        AST / cross-file repository data
-                      |
-               Evidence builder
-                      |
-             Prompt construction
-                      |
-                    Gemini
-                      |
-           Answer + evidence + file refs
-                      |
-                Frontend dashboard
-```
+    subgraph Query["Query and answer"]
+        Q[Developer question] --> CONV[Session context and query expansion]
+        CONV --> LEX[Global AST lexical search]
+        CONV --> QE[Query embedding]
+        QE --> SEM[Global or scoped semantic search]
+        QE --> ROUTE[Optional hierarchical routing]
+        ROUTE --> SEM
+        LEX --> FUSION[RRF and optional hierarchy scoring]
+        SEM --> FUSION
+        FUSION --> EVID[Evidence validation and prompt budgeting]
+        CONV --> EVID
+        EVID --> LLM[Ollama or Gemini]
+        LLM --> ANSWER[Grounded answer with citations]
+    end
 
-### Container architecture
-
-```
-            USER / BROWSER
-                  |
-           localhost:5500
-                  |
-                  v
-      +-----------------------+
-      |  devmate-frontend     |
-      |  Nginx :80            |
-      |  HTML / CSS / JS      |
-      +-----------------------+
-                  |
-        /api reverse proxy
-                  |
-                  v
-      +-----------------------+
-      |  devmate-api          |
-      |  FastAPI + Uvicorn    |   <-- localhost:8000
-      |  :8000                |
-      +-----------------------+
-                  |
-                  v
-      ./data/chroma  (bind mount)
-      Persistent ChromaDB storage
+    SE --> ROUTE
+    TREE --> ROUTE
+    VDB --> SEM
 ```
 
-## How It Works
+### Hierarchical index
 
-| Stage | What happens |
-|-------|--------------|
-| 1. Connect | User supplies `owner` and `repo`; DevMate fetches repository metadata and the recursive Git tree once and reuses the snapshot. |
-| 2. Retrieve source | Python files are downloaded and Base64-decoded (limits: 50 files, 100 KB per file). |
-| 3. Analyse | AST analysis, module graph, entry-point detection and cross-file reference resolution produce a unified repository analysis (cached). |
-| 4. Chunk | Code is split into logical chunks (class/initialisation, methods, functions) with repo, path and line metadata. |
-| 5. Embed and index | Sentence Transformers embeds each chunk; chunks and metadata are stored in ChromaDB. |
-| 6. Retrieve | A question is run through lexical and semantic search; results are merged via RRF. |
-| 7. Build evidence | Top chunks are enriched with AST/cross-file data and turned into file/line evidence. |
-| 8. Generate | A grounded prompt (question, context, evidence, conversation history) is sent to Gemini. |
-| 9. Respond | The answer and its supporting source snippets are returned to the dashboard or MCP client. |
+The hierarchy is **RAPTOR-inspired** and adapted to source-code structure. It does not reproduce the original RAPTOR clustering and recursive LLM summarisation algorithm.
 
-**Reciprocal Rank Fusion:** `RRF(d) = sum over rankings r of 1 / (k + rank_r(d))`. Chunks that rank well in both lexical and semantic results rise to the top.
+```text
+Repository summary       1
+  └── Module summaries   8
+      └── File summaries 57
+          └── Code chunks 287
 
-## Tech Stack
+Summary nodes:          66
+Total hierarchy nodes: 353
+```
 
-| Category | Technology |
-|----------|-----------|
+- **Indexing:** summaries are built from code structure. Their embeddings are stored separately from code vectors and cached while the index version is unchanged.
+- **Retrieval:** one query embedding is reused by the router and the scoped semantic search. Global file-summary matches supplement module-level routing.
+- **Fallback:** if no valid scope can be built, or scoped retrieval fails its minimum-result checks, the retriever can fall back to global hybrid search. Global lexical search stays active in the hierarchical branch.
+
+### Reciprocal Rank Fusion
+
+For each retrieved context $d$, the global hybrid retriever combines its rank contributions from the lexical and semantic lists:
+
+```math
+\operatorname{RRF}(d)=\sum_{r \in R}\frac{1}{k+\operatorname{rank}_r(d)}
+```
+
+- Ranks are one-based.
+- The smoothing constant defaults to **k = 60**. It is not the number of retrieved results.
+- The experimental hierarchical mode adds a file-rank prior to the RRF score. This is a separate heuristic and not part of standard RRF.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
 | Language | Python 3.11 |
 | Backend | FastAPI, Uvicorn |
-| Code analysis | Python `ast` |
-| GitHub access | GitHub REST API, HTTPX |
-| Configuration | Pydantic Settings, `.env` |
-| Embeddings | Sentence Transformers |
-| Vector store | ChromaDB |
-| Retrieval | Lexical + semantic, Reciprocal Rank Fusion |
-| LLM | Google Gemini (`google-genai`) |
-| Protocol | Model Context Protocol (MCP SDK) |
+| Tool protocol | Model Context Protocol (MCP) |
+| Repository integration | GitHub REST API, HTTPX |
+| Static analysis | Python AST |
+| Embeddings and vector store | Sentence Transformers, ChromaDB |
+| Local generation | Ollama, Qwen2.5-Coder 3B |
+| Cloud generation | Google Gemini (optional) |
 | Frontend | HTML, CSS, JavaScript |
-| Containers | Docker, Docker Compose, Nginx |
-| CI | GitHub Actions, Docker Buildx |
-| Quality | Pytest, pytest-asyncio, Respx, Ruff, MCP Inspector |
+| Testing and DevOps | Pytest, Docker, GitHub Actions |
 
-## Project Structure
-
-```
-MCP-DevMateAI/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                       # test + Docker build pipeline
-├── src/
-│   └── devmate/
-│       ├── __init__.py
-│       ├── api.py                       # FastAPI app
-│       ├── config.py                    # Pydantic settings
-│       ├── issue_tools.py
-│       ├── clients/
-│       │   └── github_client.py         # HTTP, auth, retries, rate limits
-│       ├── tools/
-│       │   ├── github_tools.py          # repos, details, issues
-│       │   └── repository_tools.py      # structure, dependencies
-│       ├── services/
-│       │   ├── project_profile.py       # combined repository profile
-│       │   ├── source_code.py           # Python source retrieval
-│       │   ├── code_analyzer.py         # AST analysis
-│       │   ├── module_graph.py          # internal dependency graph
-│       │   ├── entry_point_analysis.py
-│       │   ├── cross_file_analysis.py   # symbol index, reference resolution
-│       │   └── repository_code_analysis.py
-│       └── mcp/
-│           └── server.py                # MCP tool registration
-├── devmate-frontend/
-│   ├── Dockerfile                       # Nginx image
-│   ├── nginx.conf                       # static hosting + /api reverse proxy
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-├── data/
-│   └── chroma/                          # persistent ChromaDB data (git-ignored)
-├── tests/
-├── scripts/
-├── archive/
-├── Dockerfile                           # backend image
-├── docker-compose.yml
-├── .dockerignore
-├── .env.example
-├── pyproject.toml
-├── requirements.txt
-└── README.md
-```
-
-> Module locations for the Q&A/RAG components may differ slightly from the tree above; adjust to match the repository.
-
-## Quick Start (Docker)
+## Getting Started
 
 ### Prerequisites
 
-- Docker and Docker Compose
-- A GitHub personal access token
-- A Google Gemini API key
+- Python 3.11 and Git
+- [Ollama](https://ollama.com), installed and running, for local generation
+- A GitHub token with read access to the target repository
+- Disk space for model weights and indexes (the 3B model was tested on a Windows laptop with 16 GB RAM)
 
-### 1. Clone and configure
+### 1. Clone and install
 
-```bash
+```powershell
 git clone https://github.com/anushkaSri-04/DevMate-AI.git
 cd DevMate-AI
-cp .env.example .env
-```
-
-Edit `.env`:
-
-```env
-GITHUB_TOKEN=your_github_personal_access_token
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-Variable names should match `.env.example`. Never commit `.env`.
-
-### 2. Build and start
-
-```bash
-docker compose up -d --build
-```
-
-### 3. Open the app
-
-| Component | URL |
-|-----------|-----|
-| Dashboard | http://localhost:5500 |
-| Backend health | http://localhost:8000/api/health |
-| API docs (Swagger) | http://localhost:8000/docs |
-
-**Typical workflow:** Connect repository, Analyze, Index, then ask questions in *Ask DevMate*.
-
-### Useful commands
-
-```bash
-docker compose config --quiet            # validate the Compose file
-docker compose ps                        # running containers
-docker compose logs --tail=50 devmate-api
-docker compose logs --tail=50 devmate-frontend
-docker compose down                      # stop and remove containers (data/chroma is kept)
-```
-
-## Local Development (without Docker)
-
-```bash
 python -m venv .venv
-
-# Windows (CMD)
-.venv\Scripts\activate.bat
-# Windows (PowerShell)
-.venv\Scripts\Activate.ps1
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -e ".[dev]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e .
 ```
 
-Run the backend and frontend in **separate terminals**.
+On Linux or macOS, activate with `source .venv/bin/activate`.
 
-```bash
-# Backend: http://127.0.0.1:8000
-uvicorn devmate.api:app --reload --app-dir src --host 127.0.0.1 --port 8000
+### 2. Configure the environment
+
+Create a `.env` file in the project root. **Never commit credentials.**
+
+```dotenv
+GITHUB_TOKEN=your_github_token
+LLM_PROVIDER=ollama
+OLLAMA_MODEL=qwen2.5-coder:3b
+
+HIERARCHICAL_INDEX_ENABLED=true
+HIERARCHICAL_RETRIEVAL_ENABLED=false
+HIERARCHICAL_TOP_MODULES=2
+HIERARCHICAL_TOP_FILES=4
 ```
 
-```bash
-# Frontend: http://127.0.0.1:5500
+This builds the hierarchy but answers questions with global Hybrid RRF.
+
+| Option | How to enable |
+| --- | --- |
+| Scoped hierarchical retrieval | Set `HIERARCHICAL_RETRIEVAL_ENABLED=true` |
+| Google Gemini | Select the Gemini provider, then set `GEMINI_API_KEY` and a supported model |
+
+See `src/devmate/config.py` for any additional settings.
+
+### 3. Download the local model
+
+```powershell
+ollama pull qwen2.5-coder:3b
+```
+
+Local inference has no per-request API fees, though it uses your own compute.
+
+### 4. Start the backend
+
+From the project root:
+
+```powershell
+python -m uvicorn devmate.api:app --reload --app-dir src --host 127.0.0.1 --port 8000
+```
+
+### 5. Start the frontend
+
+In a second terminal, from the project root:
+
+```powershell
 cd devmate-frontend
-python -m http.server 5500
+python -m http.server 5501
 ```
 
-> The frontend calls the API at `/api`. In Docker, Nginx proxies this to the backend. For the plain `http.server` setup, you will need to point `API_BASE` in `app.js` at `http://127.0.0.1:8000/api` (the pre-Docker value) or run a proxy.
+| Service | URL |
+| --- | --- |
+| Dashboard | http://127.0.0.1:5501 |
+| FastAPI backend | http://127.0.0.1:8000 |
+| Swagger documentation | http://127.0.0.1:8000/docs |
+| Health check | http://127.0.0.1:8000/api/health |
 
-**MCP server:**
+> **Troubleshooting:** if the dashboard reports a CORS or connection error, check that the backend is running and that the API configuration permits the frontend origin.
 
-```bash
-python -m devmate.mcp.server
+## Usage
+
+1. Open the dashboard and connect a repository by owner and name.
+2. Analyse the repository.
+3. Select **Index code**.
+4. Ask a question.
+
+**Example questions**
+
+- How does DevMate calculate Reciprocal Rank Fusion?
+- Where is GitHub authentication handled?
+- How is the ChromaDB collection initialised?
+- How are MCP tools registered?
+- How does the hierarchical retriever select relevant files?
+- Where is this function called? *(follow-up)*
+
+## Retrieval Evaluation
+
+### Benchmark setup
+
+| Parameter | Value |
+| --- | --- |
+| Repository | `anushkaSri-04/DevMate-AI` |
+| Dataset | 50 development questions, 59 labelled source sections, concentrated on hybrid retrieval, vector storage and context retrieval |
+| Index | Clean build: 63 Python files, 287 code chunks, 66 summary nodes |
+| Relevance rule | Same file and at least one overlapping line; each labelled section counted once for recall |
+| Retrieval depth | Up to 20 contexts; RRF constant 60 |
+| Hierarchical settings | Top 2 modules and top 4 files per summary search, with a global file-summary safety net |
+| Aggregation | Macro-average across queries; no LLM generation involved |
+
+### Without query expansion
+
+| Method | Recall@5 | Recall@10 | Recall@20 | MRR@10 | NDCG@10 | Mean latency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lexical | 0.5300 | 0.6900 | 0.7500 | 0.3850 | 0.4470 | 53.252 ms |
+| Semantic | **0.8600** | **0.9200** | **0.9800** | **0.7142** | **0.7443** | **27.083 ms** |
+| Hybrid RRF | 0.8100 | 0.9100 | 0.9600 | 0.6298 | 0.6709 | 83.794 ms |
+| Hierarchical Hybrid RRF | 0.6800 | 0.7600 | 0.8200 | 0.5741 | 0.6027 | 114.938 ms |
+
+### With query expansion
+
+| Method | Recall@5 | Recall@10 | Recall@20 | MRR@10 | NDCG@10 | Mean latency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lexical | 0.5500 | 0.7100 | 0.7700 | 0.3890 | 0.4547 | 65.339 ms |
+| Semantic | **0.8600** | **0.9200** | **0.9800** | **0.7192** | **0.7483** | **32.784 ms** |
+| Hybrid RRF | 0.8300 | 0.9100 | 0.9600 | 0.6432 | 0.6811 | 102.353 ms |
+| Hierarchical Hybrid RRF | 0.6600 | 0.7400 | 0.8000 | 0.5657 | 0.5915 | 142.920 ms |
+
+### Hierarchical routing
+
+| Metric | Without expansion | With expansion |
+| --- | ---: | ---: |
+| Mean code-chunk candidate reduction | 87.23% | 87.55% |
+| Mean eligible code chunks (approx.) | 36.65 / 287 | 35.73 / 287 |
+| Queries using the hierarchy | 50 / 50 | 50 / 50 |
+| Global fallbacks | 0 | 0 |
+
+### Interpretation
+
+- **Semantic retrieval performed best** on this small repository, with the strongest metrics and lowest latency.
+- **Hybrid RRF** adds structure-aware lexical evidence but did not exceed semantic search on this benchmark.
+- **Hierarchical routing** greatly reduced the semantic search space, but lowered recall and added overhead. It is kept as an optional experiment.
+
+### Reproduce the benchmark
+
+Build a fresh code index and hierarchy from the same GitHub snapshot, and confirm that the labelled source ranges still match it. Then run from the project root:
+
+```powershell
+python -m evaluation.evaluate --questions evaluation/questions_v2.json --output-dir evaluation/results_clean
+python -m evaluation.evaluate --questions evaluation/questions_v2.json --expand-queries --output-dir evaluation/results_clean_expanded
 ```
 
-Inspect it manually with MCP Inspector.
+| Report | Contents |
+| --- | --- |
+| `summary.json` | Aggregated retrieval metrics and latency |
+| `per_query.csv` | Query-level scores and candidate statistics |
+| `ranked_results.json` | Ranked context metadata |
 
-> Windows tip: if packages seem missing even with `(.venv)` showing, run `python -c "import sys; print(sys.executable)"` to confirm the interpreter, or call `.venv\Scripts\python.exe -m pip ...` directly.
+> **Scope of these results:** the benchmark measures retrieval, not answer correctness. Line-overlap relevance can be generous for large chunks, and fixed method order and shared model caching may affect latency. These are development-set results, not held-out results, and do not show generalisation to other repositories.
 
-## Docker and Deployment Details
+## Local LLM Performance
 
-### Backend image (`Dockerfile`)
+Tested on an Intel Core i5-1335U CPU with 16 GB RAM.
 
-- Base: `python:3.11-slim`; installs the project with `pip install --no-cache-dir .`
-- Starts with `uvicorn devmate.api:app --app-dir src --host 0.0.0.0 --port 8000`
-- Creates `/app/data/chroma` for vector storage
+| Stage | Observed end-to-end time |
+| --- | --- |
+| Initial long-prompt development runs | ~117 s |
+| Selected later runs (warm model, prompt budgeting, context changes) | ~13–20 s |
 
-### Frontend image (`devmate-frontend/Dockerfile`)
+These runs used different queries, prompt lengths and warm/cold conditions, so they are **not a controlled latency benchmark**. LLM generation remains the dominant part of response time. Summary-embedding and repository-analysis caching are implemented; LLM prompt-cache hit rates have not been verified.
 
-- Base: `nginx:alpine`, serving static HTML/CSS/JS (no Node.js build step needed)
-- `nginx.conf` forwards `/api/` to `http://devmate-api:8000`, resolved by Docker's internal DNS
-- `app.js` uses `API_BASE = "/api"`, so the browser talks to a single origin and no CORS or internal hostnames leak to the client
+## Testing and Deployment
 
-### Docker Compose (`docker-compose.yml`)
+**Run the test suite**
 
-| Service | Container port | Host port | Notes |
-|---------|---------------:|----------:|-------|
-| `devmate-api` | 8000 | 8000 | Loads `.env`, mounts ChromaDB data, `restart: unless-stopped` |
-| `devmate-frontend` | 80 | 5500 | `depends_on` the API, `restart: unless-stopped` |
-
-### Persistent ChromaDB storage
-
-```yaml
-volumes:
-  - ./data/chroma:/app/data/chroma
+```powershell
+python -m pytest -q
 ```
 
-Indexed data survives container recreation, so repositories do not need re-indexing after a restart. Only one application instance should use this directory at a time.
+Earlier development runs recorded 65 passing tests. Re-run the suite to confirm the status of your checkout.
 
-### Secrets and build hygiene
+**Build the Docker images**
 
-- Credentials come from `.env` at runtime via `env_file`; they are never baked into an image.
-- `.dockerignore` excludes `.env*`, virtual environments, caches, local `data/`, `.git/` and `archive/` from the build context.
-- `depends_on` controls startup order only, not readiness (a health check is a planned improvement).
-
-## CI with GitHub Actions
-
-Workflow: `.github/workflows/ci.yml`, triggered on every push, every pull request, and manually (`workflow_dispatch`).
-
-```
-Push / Pull Request
-        |
-        v
-  Job 1: test
-  - checkout
-  - set up Python 3.11 (pip cache)
-  - pip install -e ".[dev]"
-  - python -m pytest -v
-        |
-   tests pass?
-     |      \
-    no       yes
-     |        |
-   stop       v
-        Job 2: docker (needs: test)
-        - set up Docker Buildx
-        - build backend image   (devmate-api:ci)
-        - build frontend image  (devmate-frontend:ci)
+```powershell
+docker build -t devmate-api:local .
+docker build -t devmate-frontend:local ./devmate-frontend
 ```
 
-- The Docker job runs only if the tests succeed.
-- Images are built for validation only (`push: false`); nothing is published to a registry.
-- The test job uses a dummy `GITHUB_TOKEN` and an empty `GEMINI_API_KEY`, so the suite must (and does by design) use mocked external APIs. No real credentials are exposed in CI.
+An earlier [GitHub Actions run](https://github.com/anushkaSri-04/DevMate-AI/actions/runs/42462501341) built both images successfully. Revalidate the latest changes in CI before deployment.
 
-## API Reference
+## Project Structure
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/api/health` | GET | Backend availability check |
-| `/api/repository/connect` | POST | Connect a GitHub repository |
-| `/api/repository/analyze` | POST | Run AST and cross-file analysis |
-| `/api/repository/index` | POST | Chunk, embed and store code in ChromaDB |
-| `/api/repository/ask` | POST | Ask a question about the repository |
+Selected files and directories:
 
-Example request:
-
-```json
-{
-  "owner": "anushkaSri-04",
-  "repo": "DevMate-AI",
-  "question": "Explain the GitHub authentication flow.",
-  "session_id": "example-session"
-}
+```text
+DevMate-AI/
+├── src/devmate/
+│   ├── api.py                  # FastAPI application
+│   ├── config.py               # Settings
+│   ├── clients/
+│   │   └── github_client.py
+│   ├── mcp/
+│   │   └── server.py           # MCP server
+│   ├── services/
+│   │   ├── source_code.py
+│   │   ├── repository_code_analysis.py
+│   │   ├── code_chunker.py
+│   │   ├── embedding_service.py
+│   │   ├── vector_store.py
+│   │   ├── repository_indexer.py
+│   │   ├── context_retrieval.py
+│   │   ├── hybrid_retrieval.py
+│   │   ├── hierarchical_index.py
+│   │   ├── hierarchical_retriever.py
+│   │   ├── query_expansion.py
+│   │   ├── evidence_builder.py
+│   │   ├── conversation_context.py
+│   │   ├── repository_qa.py
+│   │   └── llm_service.py
+│   └── tools/
+├── devmate-frontend/           # Web dashboard
+├── evaluation/                 # Benchmark script and question sets
+├── tests/
+├── .github/workflows/
+├── Dockerfile
+└── pyproject.toml
 ```
 
-## MCP Tools
+## Limitations and Roadmap
 
-| Tool | Description |
-|------|-------------|
-| `list_repositories` | Lists the authenticated user's repositories |
-| `get_repository_details` | Retrieves repository metadata |
-| `list_issues` | Lists issues (open/closed/all, paginated, excludes PRs) |
-| `count_open_issues` | Counts open issues |
-| `analyze_repository` | Analyses repository structure |
-| `analyze_dependencies` | Extracts dependencies and technology categories |
-| `get_project_profile_tool` | Returns a combined repository profile |
+**Current limitations**
 
-All tools are read-only.
+- Analysis is Python-only, and static resolution cannot find every dynamic reference or runtime call.
+- Retrieval quality varies with repository structure, chunk boundaries and question wording.
+- Long source functions may exceed the prompt budget.
 
-## Example Questions
+**Planned work**
 
-- Explain the overall architecture of this repository.
-- Where is `GitHubClient` initialised, and which functions use it?
-- How does the application obtain the GitHub token and pass it into API requests?
-- Trace the complete error-handling flow when GitHub returns HTTP 429.
-
-## Testing
-
-```bash
-pytest
-ruff check .
-```
-
-Coverage includes issue-count logic, GitHub client behaviour (mocked with Respx), retry handling and exhaustion, pagination and state validation, MCP tool registration, tool execution and error propagation (monkeypatched), and an **in-memory MCP client/server integration test** using `ClientSession` that exercises the real protocol. The same pytest suite runs automatically in CI.
-
-## Results and Observations
-
-Measured on this repository (`anushkaSri-04/DevMate-AI`):
-
-| Metric | Result |
-|--------|--------|
-| Python files found / analysed | 18 / 18 |
-| Code chunks extracted / stored | 32 / 32 |
-| Failed files | 0 |
-| Retrieval time | about 0.04 to 0.20 s |
-| End-to-end Q&A time | about 42 to 44 s (dominated by Gemini generation) |
-
-Container verification: both images built, both containers started, and `/api/health` returned `{"status": "ok", "service": "DevMate AI API", "version": "1.0.0"}`.
-
-## Known Limitations
-
-- **Latency:** Q&A takes roughly 42 to 44 s, mostly LLM generation and first-request model loading.
-- **Retrieval accuracy:** some queries return irrelevant chunks (for example test files for architecture questions); lexical search can return nothing for conceptual queries.
-- **Evidence panel:** the file cited in an answer may not always match the one highlighted in the evidence panel.
-- **Dashboard:** the "Code chunks" counter on the Repository page may not refresh after indexing.
-- **MCP:** the MCP server and GitHub tools are verified; end-to-end MCP validation of the full Q&A pipeline is tracked separately.
-- **Language support:** Python repositories only; analysis is static.
-- **Deployment:** no readiness health check or registry publishing yet; the ChromaDB bind mount supports a single running instance.
-
-## Scope and Roadmap
-
-**V1 (current):** single-repository, read-only understanding, Q&A and evidence, containerised with CI.
-
-**Out of scope for V1:** automatic code modification or bug fixing, PR/commit/branch/issue creation, bug investigation and test suggestions, cross-repository intelligence, multi-agent architecture.
-
-**Planned improvements:**
-- Publish versioned images to GitHub Container Registry (GHCR)
-- Docker layer caching in CI to cut build time
-- Backend health check in Docker Compose
-- Dependency and image vulnerability scanning
-- Automated cloud deployment and environment-specific configs
-- Frontend-to-backend integration tests
-- Evidence/citation synchronisation, retrieval reranking, response streaming
-
-## License
-
-MIT
+- [ ] More precise extractive context compression for long functions
+- [ ] Stronger relevance-based fallback for hierarchical routing, evaluated on larger repositories
+- [ ] Separate evaluation of answer correctness, citation accuracy and follow-up handling
+- [ ] Held-out benchmark across multiple repositories with controlled end-to-end latency
+- [ ] Verified prompt-cache hit rates
+- [ ] Commit-aware index invalidation for robust incremental indexing
 
 ## Author
 
-**Anushka Srivastava**: [GitHub](https://github.com/anushkaSri-04)
+**Anushka Srivastava**<br>
+B.Tech in Artificial Intelligence & Data Science<br>
+[GitHub](https://github.com/anushkaSri-04)

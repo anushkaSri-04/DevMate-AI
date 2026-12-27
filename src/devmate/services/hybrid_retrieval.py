@@ -401,13 +401,59 @@ class HybridRetriever:
 
         combined_contexts = list(source_contexts.values())
 
+        # Preserve the ranking produced by hierarchical retrieval.
+        file_ranks = {
+            file_path: rank
+            for rank, file_path in enumerate(
+                allowed_files or [],
+                start=1,
+            )
+        }
+
+        for context in combined_contexts:
+
+            file_path = context.get("file")
+            hierarchy_rank = file_ranks.get(file_path)
+
+            hierarchy_score = 0.0
+
+            if hierarchy_rank is not None:
+                hierarchy_score = self._reciprocal_rank(
+                    hierarchy_rank,
+                    rrf_k,
+                )
+
+            context["hierarchy_rank"] = hierarchy_rank
+            context["hierarchy_score"] = hierarchy_score
+
+            context["ranking_score"] = (
+                context["rrf_score"] + hierarchy_score
+            )
+
         combined_contexts.sort(
             key=lambda item: (
+                -item["ranking_score"],
                 -item["rrf_score"],
                 item["file"],
                 item["start_line"],
             )
         )
+
+        print("\n[RANKING] Top candidate contexts:")
+
+        for index, context in enumerate(
+            combined_contexts[:10],
+            start=1,
+        ):
+            print(
+                f"Rank: {index} | "
+                f"File: {context.get('file')} | "
+                f"Symbol: {context.get('symbol')} | "
+                f"RRF: {context['rrf_score']:.5f} | "
+                f"Hierarchy: {context['hierarchy_score']:.5f} | "
+                f"Final: {context['ranking_score']:.5f}",
+                flush=True,
+            )
 
         selected_contexts = combined_contexts[:max_contexts]
 

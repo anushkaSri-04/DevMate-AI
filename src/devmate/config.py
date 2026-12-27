@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     # Hierarchical retrieval configuration
     hierarchical_index_enabled: bool = False
 
+    # Repository indexing limits
+    max_python_files: int = 200
+    max_file_size_bytes: int = 100_000
+
     # LLM provider
     llm_provider: Literal["gemini", "ollama"] = "gemini"
 

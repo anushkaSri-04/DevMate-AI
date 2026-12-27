@@ -12,6 +12,7 @@ from devmate.config import settings
 from devmate.services.hybrid_retrieval import HybridRetriever
 from devmate.services.evidence_builder import EvidenceBuilder
 from devmate.services.conversation_context import ConversationContext
+from devmate.services.query_expansion import expand_query
 
 
 SYSTEM_INSTRUCTION = """
@@ -301,14 +302,38 @@ Answer:
                 self.conversation_context.get_history(session_id)
             )
 
-            retrieval_query = (
-                self.conversation_context.build_retrieval_query(
-                    session_id=session_id,
-                    question=question,
+            if (
+                conversation_history
+                and self.conversation_context.is_followup_question(
+                    question
                 )
-            )
+            ):
+
+                retrieval_query = (
+                    self.conversation_context.build_retrieval_query(
+                        session_id=session_id,
+                        question=question,
+                    )
+                )
+
+                print("[QUERY] Follow-up question detected.", flush=True)
+
+            else:
+
+                retrieval_query = question.strip()
+
+                print("[QUERY] Independent question detected.", flush=True)
+
+
+        retrieval_query = expand_query(retrieval_query)
+
+        print(
+            f"[QUERY] Expanded retrieval query: {retrieval_query}",
+            flush=True,
+        )
 
         record_timing("Conversation preparation", start)
+        
 
         # ----------------------------------------------
         # 2. HYBRID RETRIEVAL
@@ -327,6 +352,19 @@ Answer:
         record_timing("Hybrid retrieval", start)
 
         contexts = retrieval_result.get("contexts", [])
+
+        print("\n[RETRIEVAL] Ranked contexts before evidence filtering:")
+
+        for index, context in enumerate(contexts, start=1):
+            print(
+                f"Rank: {index}",
+                f"File: {context.get('file')}",
+                f"Symbol: {context.get('symbol')}",
+                f"RRF: {context.get('rrf_score')}",
+                f"Similarity: {context.get('semantic_similarity')}",
+                f"Sources: {context.get('retrieval_sources')}",
+                flush=True,
+            )
 
         # ----------------------------------------------
         # 3. BUILD AND VALIDATE EVIDENCE

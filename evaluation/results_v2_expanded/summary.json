@@ -1,0 +1,74 @@
+{
+  "repository": "anushkaSri-04/DevMate-AI",
+  "questions": 50,
+  "indexed_chunks": 634,
+  "matching_rule": "same file and at least one overlapping line; each gold section counted once",
+  "metrics": {
+    "lexical": {
+      "recall@5": 0.55,
+      "recall@10": 0.71,
+      "recall@20": 0.77,
+      "mrr@10": 0.389,
+      "ndcg@10": 0.4547
+    },
+    "semantic": {
+      "recall@5": 0.78,
+      "recall@10": 0.82,
+      "recall@20": 0.92,
+      "mrr@10": 0.6418,
+      "ndcg@10": 0.6862
+    },
+    "hybrid_rrf": {
+      "recall@5": 0.84,
+      "recall@10": 0.91,
+      "recall@20": 0.93,
+      "mrr@10": 0.6653,
+      "ndcg@10": 0.7093
+    },
+    "raptor_hybrid_rrf": {
+      "recall@5": 0.66,
+      "recall@10": 0.74,
+      "recall@20": 0.8,
+      "mrr@10": 0.5657,
+      "ndcg@10": 0.5915
+    }
+  },
+  "query_expansion_enabled": true,
+  "latency_ms": {
+    "lexical": {
+      "mean": 51.938,
+      "median": 47.753,
+      "p95": 85.954,
+      "min": 20.64,
+      "max": 112.205
+    },
+    "semantic": {
+      "mean": 27.912,
+      "median": 27.83,
+      "p95": 31.401,
+      "min": 22.024,
+      "max": 46.643
+    },
+    "hybrid_rrf": {
+      "mean": 85.538,
+      "median": 82.456,
+      "p95": 129.939,
+      "min": 49.998,
+      "max": 184.39
+    },
+    "raptor_hybrid_rrf": {
+      "mean": 123.215,
+      "median": 115.037,
+      "p95": 172.449,
+      "min": 88.537,
+      "max": 222.965
+    }
+  },
+  "raptor_statistics": {
+    "total_queries": 50,
+    "hierarchy_used": 50,
+    "global_fallbacks": 0,
+    "hierarchy_success_rate_pct": 100.0,
+    "mean_candidate_reduction_pct": 87.55
+  }
+}

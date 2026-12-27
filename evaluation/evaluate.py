@@ -16,6 +16,9 @@ import math
 from pathlib import Path
 from typing import Any
 
+import time
+import statistics
+
 K_VALUES = (5, 10, 20)
 
 
@@ -189,6 +192,8 @@ def main() -> None:
     parser.add_argument("--questions", type=Path, default=Path("evaluation/questions.json"))
     parser.add_argument("--chroma-dir", default="data/chroma")
     parser.add_argument("--output-dir", type=Path, default=Path("evaluation/results"))
+    parser.add_argument("--expand-queries",action="store_true",help="Apply technical abbreviation expansion to all methods.",
+)
     args = parser.parse_args()
 
     # Delay project imports so pure metric functions can be tested independently.
@@ -200,6 +205,7 @@ def main() -> None:
     from devmate.services.vector_store import VectorStore
     from devmate.services.hybrid_retrieval import HybridRetriever
     from devmate.tools.repository_tools import fetch_repository_snapshot
+    from devmate.services.query_expansion import expand_query
 
     questions = read_questions(args.questions)
     owner, sep, repo = args.repository.partition("/")
@@ -227,23 +233,53 @@ def main() -> None:
     validate_gold_against_source(questions, source_files)
     embedding_service = EmbeddingService()
     hybrid_retriever = HybridRetriever(
+    embedding_service=embedding_service,
+    vector_store=vector_store,
+    enable_hierarchy=False,
+    )
+
+    raptor_retriever = HybridRetriever(
         embedding_service=embedding_service,
         vector_store=vector_store,
+        enable_hierarchy=True,
     )
     max_k = max(K_VALUES)
-    methods = ("lexical", "semantic", "hybrid_rrf")
+    methods = ("lexical", "semantic", "hybrid_rrf","raptor_hybrid_rrf",)
     rows: list[dict[str, Any]] = []
     ranked: list[dict[str, Any]] = []
 
+    # Warm up the embedding model before measuring retrieval.
+    embedding_service.embed_query("repository retrieval warmup")
+
     for number, question in enumerate(questions, 1):
-        query = question["query"]
+
+        original_query = question["query"]
+
+        query = (
+            expand_query(original_query)
+            if args.expand_queries
+            else original_query
+        )
+
         gold = question["relevant_sections"]
+
+        timings = {}
+
+        # 1. Lexical retrieval
+        start = time.perf_counter()
+
         lexical = build_context_package(
             analysis=analysis,
             source_files=source_files,
             query=query,
             max_contexts=max_k * 2,
         )["code_context"][:max_k]
+
+        timings["lexical"] = time.perf_counter() - start
+
+        # 2. Semantic retrieval
+        start = time.perf_counter()
+
         semantic = semantic_contexts(
             vector_store=vector_store,
             embedding_service=embedding_service,
@@ -252,38 +288,135 @@ def main() -> None:
             source_files=source_files,
             top_k=max_k,
         )
-        hybrid = hybrid_retriever.retrieve(
+
+        timings["semantic"] = time.perf_counter() - start
+
+        # 3. Original hybrid RRF
+        start = time.perf_counter()
+
+        hybrid_result = hybrid_retriever.retrieve(
             analysis=analysis,
             source_files=source_files,
             query=query,
             repository=args.repository,
             max_contexts=max_k,
             semantic_top_k=max_k,
-        )["contexts"]
+            rrf_k=60,
+        )
+
+        hybrid = hybrid_result["contexts"]
+
+        timings["hybrid_rrf"] = time.perf_counter() - start
+
+        # 4. RAPTOR + Hybrid RRF
+        start = time.perf_counter()
+
+        raptor_result = raptor_retriever.retrieve(
+            analysis=analysis,
+            source_files=source_files,
+            query=query,
+            repository=args.repository,
+            max_contexts=max_k,
+            semantic_top_k=max_k,
+            rrf_k=60,
+        )
+
+        raptor = raptor_result["contexts"]
+
+        timings["raptor_hybrid_rrf"] = (
+            time.perf_counter() - start
+        )
+
+        # 5. Hierarchical statistics
+        hierarchy_used = raptor_result.get(
+            "hierarchy_used", False
+        )
+
+        scope = raptor_result.get("hierarchy_scope") or {}
+
+        candidate_chunks = None
+        repository_chunks = None
+        reduction_pct = None
+
+        if hierarchy_used:
+            candidate_chunks = scope.get(
+                "total_candidate_chunks"
+            )
+
+            repository_chunks = scope.get(
+                "total_repository_chunks"
+            )
+
+            if repository_chunks and candidate_chunks is not None:
+                reduction_pct = (
+                    1 - candidate_chunks / repository_chunks
+                ) * 100
+
+        # 6. Compare all retrieval methods
         results_by_method = {
             "lexical": lexical,
             "semantic": semantic,
             "hybrid_rrf": hybrid,
+            "raptor_hybrid_rrf": raptor,
         }
+
         for method in methods:
+
             contexts = results_by_method[method]
+            is_raptor = method == "raptor_hybrid_rrf"
+
             row: dict[str, Any] = {
                 "id": question["id"],
-                "query": query,
+                "query": original_query,
+                "retrieval_query": query,
                 "method": method,
                 "gold_sections": len(gold),
                 "retrieved": len(contexts),
+                "latency_ms": round(
+                    timings[method] * 1000, 3
+                ),
+                "hierarchy_used": (
+                    hierarchy_used if is_raptor else None
+                ),
+                "candidate_chunks": (
+                    candidate_chunks if is_raptor else None
+                ),
+                "repository_chunks": (
+                    repository_chunks if is_raptor else None
+                ),
+                "candidate_reduction_pct": (
+                    reduction_pct if is_raptor else None
+                ),
             }
+
             for k in K_VALUES:
-                row[f"recall@{k}"] = round(recall_at_k(contexts, gold, k), 6)
-            row["mrr@10"] = round(reciprocal_rank_at_k(contexts, gold, 10), 6)
-            row["ndcg@10"] = round(ndcg_at_k(contexts, gold, 10), 6)
+                row[f"recall@{k}"] = round(
+                    recall_at_k(contexts, gold, k),
+                    6,
+                )
+
+            row["mrr@10"] = round(
+                reciprocal_rank_at_k(contexts, gold, 10),
+                6,
+            )
+
+            row["ndcg@10"] = round(
+                ndcg_at_k(contexts, gold, 10),
+                6,
+            )
+
             rows.append(row)
+
             ranked.append({
-                "id": question["id"], "query": query, "method": method,
+                "id": question["id"],
+                "query": original_query,
+                "method": method,
                 "ranked_results": compact_contexts(contexts),
             })
-        print(f"[{number}/{len(questions)}] {query}")
+
+        print(
+            f"[{number}/{len(questions)}] {original_query}"
+        )
 
     score_names = [*(f"recall@{k}" for k in K_VALUES), "mrr@10", "ndcg@10"]
     summary = {
@@ -299,6 +432,63 @@ def main() -> None:
             for method in methods
         },
     }
+    summary["query_expansion_enabled"] = args.expand_queries
+
+    summary["latency_ms"] = {}
+
+    for method in methods:
+
+        latencies = sorted([
+            row["latency_ms"]
+            for row in rows
+            if row["method"] == method
+        ])
+
+        p95_index = math.ceil(0.95 * len(latencies)) - 1
+
+        summary["latency_ms"][method] = {
+            "mean": round(statistics.mean(latencies), 3),
+            "median": round(statistics.median(latencies), 3),
+            "p95": round(latencies[p95_index], 3),
+            "min": round(min(latencies), 3),
+            "max": round(max(latencies), 3),
+        }
+
+    raptor_rows = [
+        row for row in rows
+        if row["method"] == "raptor_hybrid_rrf"
+    ]
+
+    scoped_rows = [
+        row for row in raptor_rows
+        if row["hierarchy_used"]
+    ]
+
+    reductions = [
+        row["candidate_reduction_pct"]
+        for row in scoped_rows
+        if row["candidate_reduction_pct"] is not None
+    ]
+
+    summary["raptor_statistics"] = {
+        "total_queries": len(raptor_rows),
+
+        "hierarchy_used": len(scoped_rows),
+
+        "global_fallbacks": (
+            len(raptor_rows) - len(scoped_rows)
+        ),
+
+        "hierarchy_success_rate_pct": round(
+            len(scoped_rows) / len(raptor_rows) * 100,
+            2,
+        ),
+
+        "mean_candidate_reduction_pct": (
+            round(statistics.mean(reductions), 2)
+            if reductions else None
+        ),
+    }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with (args.output_dir / "per_query.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
@@ -312,6 +502,30 @@ def main() -> None:
     for method in methods:
         metrics = summary["metrics"][method]
         print(f"{method:<14} " + " ".join(f"{metrics[name]:>11.4f}" for name in score_names))
+    print("\nRETRIEVAL LATENCY (milliseconds)")
+
+    print(
+        f"{'Method':<22}"
+        f"{'Mean':>12}"
+        f"{'Median':>12}"
+        f"{'P95':>12}"
+    )
+
+    for method in methods:
+
+        stats = summary["latency_ms"][method]
+
+        print(
+            f"{method:<22}"
+            f"{stats['mean']:>12.3f}"
+            f"{stats['median']:>12.3f}"
+            f"{stats['p95']:>12.3f}"
+        )
+
+    print("\nRAPTOR STATISTICS")
+
+    for key, value in summary["raptor_statistics"].items():
+        print(f"{key}: {value}")
     print(f"\nSaved reports to: {args.output_dir}")
 
 

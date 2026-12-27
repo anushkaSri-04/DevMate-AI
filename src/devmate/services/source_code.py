@@ -5,10 +5,14 @@ from devmate.tools.repository_tools import (
     IGNORED_DIRECTORIES,
     get_repository_file_content,
 )
+from devmate.config import settings
+
+MAX_PYTHON_FILES = settings.max_python_files
+MAX_FILE_SIZE_BYTES = settings.max_file_size_bytes
 
 
-MAX_PYTHON_FILES = 50
-MAX_FILE_SIZE_BYTES = 100_000
+# MAX_PYTHON_FILES = 200
+# MAX_FILE_SIZE_BYTES = 100_000
 
 
 def retrieve_python_source_files(

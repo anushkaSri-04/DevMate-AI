@@ -1,0 +1,1232 @@
+[
+  {
+    "question_id": 1,
+    "query": "How does DevMate combine lexical and semantic retrieval with reciprocal rank fusion?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 88,
+    "original_end": 95,
+    "original_anchor": "build_context_package(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 250,
+        "anchor_end": 250,
+        "anchor": "build_context_package(",
+        "source_preview": "245:         #         file\n246:         #         for file in source_files\n247:         #         if file.get(\"path\") in allowed_file_set\n248:         #     ]\n249:         \n250:         lexical_package = build_context_package(\n251:             analysis=analysis,\n252:             source_files=source_files,\n253:             query=query,\n254:             max_contexts=max_contexts * 2,\n255:         )\n256: \n257:         lexical_contexts = lexical_package[\"code_context\"]\n258: \n259:         # if allowed_files is not None:\n260:         #     allowed_file_set = set(allowed_files)"
+      }
+    ]
+  },
+  {
+    "question_id": 1,
+    "query": "How does DevMate combine lexical and semantic retrieval with reciprocal rank fusion?",
+    "section_index": 1,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 101,
+    "original_end": 107,
+    "original_anchor": "embed_query(query)",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 98,
+        "anchor_end": 100,
+        "anchor": "embed_query(\n            query\n        )",
+        "source_preview": "93:             return self._retrieve_ranked(**arguments)\n94: \n95:         arguments[\"repository\"] = repository\n96: \n97:         # Generate the query embedding exactly once.\n98:         query_embedding = self.embedding_service.embed_query(\n99:             query\n100:         )\n101: \n102:         arguments[\"query_embedding\"] = query_embedding\n103: \n104:         scope = None\n105: \n106:         try:\n107: \n108:             scope = self.hierarchy_router.select_scope(\n109:                 repository=repository,\n110:                 query_embedding=query_embedding,"
+      },
+      {
+        "anchor_start": 273,
+        "anchor_end": 275,
+        "anchor": "embed_query(\n                query\n            )",
+        "source_preview": "268:         # ----------------------------------------------------\n269:         # 2. Semantic retrieval through ChromaDB\n270:         # ----------------------------------------------------\n271: \n272:         if query_embedding is None:\n273:             query_embedding = self.embedding_service.embed_query(\n274:                 query\n275:             )\n276: \n277:         search_options = {}\n278: \n279:         if allowed_chunk_ids is not None:\n280:             search_options[\"allowed_ids\"] = allowed_chunk_ids\n281: \n282:         semantic_results = self.vector_store.search(\n283:             repository=repository,\n284:             query_embedding=query_embedding,\n285:             top_k=semantic_top_k,"
+      }
+    ]
+  },
+  {
+    "question_id": 1,
+    "query": "How does DevMate combine lexical and semantic retrieval with reciprocal rank fusion?",
+    "section_index": 2,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 176,
+    "original_end": 215,
+    "original_anchor": "_reciprocal_rank(",
+    "match_count": 3,
+    "candidates": [
+      {
+        "anchor_start": 55,
+        "anchor_end": 55,
+        "anchor": "_reciprocal_rank(",
+        "source_preview": "50:         )\n51: \n52: \n53: \n54:     @staticmethod\n55:     def _reciprocal_rank(rank: int, k: int = 60) -> float:\n56:         \"\"\"Calculate a Reciprocal Rank Fusion contribution.\"\"\"\n57: \n58:         return 1.0 / (k + rank)\n59: \n60: \n61:     def retrieve(\n62:         self,\n63:         analysis: dict[str, Any],\n64:         source_files: list[dict[str, Any]],\n65:         query: str,"
+      },
+      {
+        "anchor_start": 366,
+        "anchor_end": 366,
+        "anchor": "_reciprocal_rank(",
+        "source_preview": "361: \n362:             if key not in source_contexts:\n363:                 continue\n364: \n365:             source_contexts[key][\"rrf_score\"] += (\n366:                 self._reciprocal_rank(rank, rrf_k)\n367:             )\n368: \n369:         for rank, context in enumerate(\n370:             semantic_contexts,\n371:             start=1,\n372:         ):\n373:             key = self._context_key(context)\n374: \n375:             if key not in source_contexts:\n376:                 source_contexts[key] = context"
+      },
+      {
+        "anchor_start": 395,
+        "anchor_end": 395,
+        "anchor": "_reciprocal_rank(",
+        "source_preview": "390:                 existing[\"vector_chunk_id\"] = (\n391:                     context[\"vector_chunk_id\"]\n392:                 )\n393: \n394:             source_contexts[key][\"rrf_score\"] += (\n395:                 self._reciprocal_rank(rank, rrf_k)\n396:             )\n397: \n398:         # ----------------------------------------------------\n399:         # 6. Sort combined results\n400:         # ----------------------------------------------------\n401: \n402:         combined_contexts = list(source_contexts.values())\n403: \n404:         combined_contexts.sort(\n405:             key=lambda item: ("
+      }
+    ]
+  },
+  {
+    "question_id": 2,
+    "query": "How does DevMate generate a query embedding and search ChromaDB?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 101,
+    "original_end": 107,
+    "original_anchor": "embed_query(query)",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 98,
+        "anchor_end": 100,
+        "anchor": "embed_query(\n            query\n        )",
+        "source_preview": "93:             return self._retrieve_ranked(**arguments)\n94: \n95:         arguments[\"repository\"] = repository\n96: \n97:         # Generate the query embedding exactly once.\n98:         query_embedding = self.embedding_service.embed_query(\n99:             query\n100:         )\n101: \n102:         arguments[\"query_embedding\"] = query_embedding\n103: \n104:         scope = None\n105: \n106:         try:\n107: \n108:             scope = self.hierarchy_router.select_scope(\n109:                 repository=repository,\n110:                 query_embedding=query_embedding,"
+      },
+      {
+        "anchor_start": 273,
+        "anchor_end": 275,
+        "anchor": "embed_query(\n                query\n            )",
+        "source_preview": "268:         # ----------------------------------------------------\n269:         # 2. Semantic retrieval through ChromaDB\n270:         # ----------------------------------------------------\n271: \n272:         if query_embedding is None:\n273:             query_embedding = self.embedding_service.embed_query(\n274:                 query\n275:             )\n276: \n277:         search_options = {}\n278: \n279:         if allowed_chunk_ids is not None:\n280:             search_options[\"allowed_ids\"] = allowed_chunk_ids\n281: \n282:         semantic_results = self.vector_store.search(\n283:             repository=repository,\n284:             query_embedding=query_embedding,\n285:             top_k=semantic_top_k,"
+      }
+    ]
+  },
+  {
+    "question_id": 2,
+    "query": "How does DevMate generate a query embedding and search ChromaDB?",
+    "section_index": 1,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 179,
+    "original_end": 205,
+    "original_anchor": "collection.query(",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 199,
+        "anchor_end": 199,
+        "anchor": "collection.query(",
+        "source_preview": "194:         collection = self.get_collection(repository)\n195: \n196:         if collection.count() == 0:\n197:             return []\n198: \n199:         result = collection.query(\n200:             query_embeddings=[query_embedding],\n201:             n_results=min(top_k, collection.count()),\n202:             include=[\n203:                 \"documents\",\n204:                 \"metadatas\",\n205:                 \"distances\",\n206:             ],\n207:         )\n208: \n209:         if allowed_ids is not None and not allowed_ids:"
+      },
+      {
+        "anchor_start": 218,
+        "anchor_end": 218,
+        "anchor": "collection.query(",
+        "source_preview": "213: \n214:         if allowed_ids is not None:\n215:             allowed_ids = list(dict.fromkeys(allowed_ids))\n216:             query_options[\"ids\"] = allowed_ids\n217: \n218:         result = collection.query(\n219:             query_embeddings=[query_embedding],\n220:             n_results=min(\n221:                 top_k,\n222:                 collection.count(),\n223:                 len(allowed_ids)\n224:                 if allowed_ids is not None\n225:                 else top_k,\n226:             ),\n227:             include=[\n228:                 \"documents\","
+      }
+    ]
+  },
+  {
+    "question_id": 3,
+    "query": "How are duplicate code contexts merged from lexical and semantic search?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 26,
+    "original_end": 34,
+    "original_anchor": "def _context_key(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 43,
+        "anchor_end": 43,
+        "anchor": "def _context_key(",
+        "source_preview": "38:                     self.vector_store.persist_directory\n39:                 )\n40:             )\n41: \n42:     @staticmethod\n43:     def _context_key(context: dict) -> tuple:\n44:         \"\"\"Identify the same code section across retrieval methods.\"\"\"\n45: \n46:         return (\n47:             context.get(\"file\"),\n48:             context.get(\"start_line\"),\n49:             context.get(\"end_line\"),\n50:         )\n51: \n52: \n53: "
+      }
+    ]
+  },
+  {
+    "question_id": 3,
+    "query": "How are duplicate code contexts merged from lexical and semantic search?",
+    "section_index": 1,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 115,
+    "original_end": 125,
+    "original_anchor": "source_contexts[key]",
+    "match_count": 5,
+    "candidates": [
+      {
+        "anchor_start": 302,
+        "anchor_end": 302,
+        "anchor": "source_contexts[key]",
+        "source_preview": "297: \n298:             if not all(key):\n299:                 continue\n300: \n301:             if key not in source_contexts:\n302:                 source_contexts[key] = {\n303:                     **context,\n304:                     \"retrieval_sources\": [\"lexical\"],\n305:                     \"rrf_score\": 0.0,\n306:                 }\n307: \n308:         # ----------------------------------------------------\n309:         # 4. Prepare semantic results\n310:         # ----------------------------------------------------\n311: \n312:         semantic_contexts = []"
+      },
+      {
+        "anchor_start": 365,
+        "anchor_end": 365,
+        "anchor": "source_contexts[key]",
+        "source_preview": "360:             key = self._context_key(context)\n361: \n362:             if key not in source_contexts:\n363:                 continue\n364: \n365:             source_contexts[key][\"rrf_score\"] += (\n366:                 self._reciprocal_rank(rank, rrf_k)\n367:             )\n368: \n369:         for rank, context in enumerate(\n370:             semantic_contexts,\n371:             start=1,\n372:         ):\n373:             key = self._context_key(context)\n374: \n375:             if key not in source_contexts:"
+      },
+      {
+        "anchor_start": 376,
+        "anchor_end": 376,
+        "anchor": "source_contexts[key]",
+        "source_preview": "371:             start=1,\n372:         ):\n373:             key = self._context_key(context)\n374: \n375:             if key not in source_contexts:\n376:                 source_contexts[key] = context\n377: \n378:             else:\n379:                 existing = source_contexts[key]\n380: \n381:                 if \"semantic\" not in existing[\"retrieval_sources\"]:\n382:                     existing[\"retrieval_sources\"].append(\"semantic\")\n383: \n384:                 existing[\"semantic_similarity\"] = (\n385:                     context[\"semantic_similarity\"]\n386:                 )"
+      },
+      {
+        "anchor_start": 379,
+        "anchor_end": 379,
+        "anchor": "source_contexts[key]",
+        "source_preview": "374: \n375:             if key not in source_contexts:\n376:                 source_contexts[key] = context\n377: \n378:             else:\n379:                 existing = source_contexts[key]\n380: \n381:                 if \"semantic\" not in existing[\"retrieval_sources\"]:\n382:                     existing[\"retrieval_sources\"].append(\"semantic\")\n383: \n384:                 existing[\"semantic_similarity\"] = (\n385:                     context[\"semantic_similarity\"]\n386:                 )\n387:                 existing[\"vector_distance\"] = (\n388:                     context[\"vector_distance\"]\n389:                 )"
+      },
+      {
+        "anchor_start": 394,
+        "anchor_end": 394,
+        "anchor": "source_contexts[key]",
+        "source_preview": "389:                 )\n390:                 existing[\"vector_chunk_id\"] = (\n391:                     context[\"vector_chunk_id\"]\n392:                 )\n393: \n394:             source_contexts[key][\"rrf_score\"] += (\n395:                 self._reciprocal_rank(rank, rrf_k)\n396:             )\n397: \n398:         # ----------------------------------------------------\n399:         # 6. Sort combined results\n400:         # ----------------------------------------------------\n401: \n402:         combined_contexts = list(source_contexts.values())\n403: \n404:         combined_contexts.sort("
+      }
+    ]
+  },
+  {
+    "question_id": 3,
+    "query": "How are duplicate code contexts merged from lexical and semantic search?",
+    "section_index": 2,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 189,
+    "original_end": 215,
+    "original_anchor": "retrieval_sources",
+    "match_count": 4,
+    "candidates": [
+      {
+        "anchor_start": 304,
+        "anchor_end": 304,
+        "anchor": "retrieval_sources",
+        "source_preview": "299:                 continue\n300: \n301:             if key not in source_contexts:\n302:                 source_contexts[key] = {\n303:                     **context,\n304:                     \"retrieval_sources\": [\"lexical\"],\n305:                     \"rrf_score\": 0.0,\n306:                 }\n307: \n308:         # ----------------------------------------------------\n309:         # 4. Prepare semantic results\n310:         # ----------------------------------------------------\n311: \n312:         semantic_contexts = []\n313: \n314:         for result in semantic_results:"
+      },
+      {
+        "anchor_start": 346,
+        "anchor_end": 346,
+        "anchor": "retrieval_sources",
+        "source_preview": "341:                 \"type\": \"semantic_match\",\n342:                 \"symbol\": metadata.get(\"symbol\"),\n343:                 \"semantic_similarity\": result.get(\"similarity\"),\n344:                 \"vector_distance\": result.get(\"distance\"),\n345:                 \"vector_chunk_id\": result.get(\"id\"),\n346:                 \"retrieval_sources\": [\"semantic\"],\n347:                 \"rrf_score\": 0.0,\n348:             }\n349: \n350:             semantic_contexts.append(context)\n351: \n352:         # ----------------------------------------------------\n353:         # 5. Apply Reciprocal Rank Fusion\n354:         # ----------------------------------------------------\n355: \n356:         for rank, context in enumerate("
+      },
+      {
+        "anchor_start": 381,
+        "anchor_end": 381,
+        "anchor": "retrieval_sources",
+        "source_preview": "376:                 source_contexts[key] = context\n377: \n378:             else:\n379:                 existing = source_contexts[key]\n380: \n381:                 if \"semantic\" not in existing[\"retrieval_sources\"]:\n382:                     existing[\"retrieval_sources\"].append(\"semantic\")\n383: \n384:                 existing[\"semantic_similarity\"] = (\n385:                     context[\"semantic_similarity\"]\n386:                 )\n387:                 existing[\"vector_distance\"] = (\n388:                     context[\"vector_distance\"]\n389:                 )\n390:                 existing[\"vector_chunk_id\"] = (\n391:                     context[\"vector_chunk_id\"]"
+      },
+      {
+        "anchor_start": 382,
+        "anchor_end": 382,
+        "anchor": "retrieval_sources",
+        "source_preview": "377: \n378:             else:\n379:                 existing = source_contexts[key]\n380: \n381:                 if \"semantic\" not in existing[\"retrieval_sources\"]:\n382:                     existing[\"retrieval_sources\"].append(\"semantic\")\n383: \n384:                 existing[\"semantic_similarity\"] = (\n385:                     context[\"semantic_similarity\"]\n386:                 )\n387:                 existing[\"vector_distance\"] = (\n388:                     context[\"vector_distance\"]\n389:                 )\n390:                 existing[\"vector_chunk_id\"] = (\n391:                     context[\"vector_chunk_id\"]\n392:                 )"
+      }
+    ]
+  },
+  {
+    "question_id": 4,
+    "query": "How does DevMate rank and limit the final retrieved contexts?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 222,
+    "original_end": 232,
+    "original_anchor": "combined_contexts.sort(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 404,
+        "anchor_end": 404,
+        "anchor": "combined_contexts.sort(",
+        "source_preview": "399:         # 6. Sort combined results\n400:         # ----------------------------------------------------\n401: \n402:         combined_contexts = list(source_contexts.values())\n403: \n404:         combined_contexts.sort(\n405:             key=lambda item: (\n406:                 -item[\"rrf_score\"],\n407:                 item[\"file\"],\n408:                 item[\"start_line\"],\n409:             )\n410:         )\n411: \n412:         selected_contexts = combined_contexts[:max_contexts]\n413: \n414:         # ----------------------------------------------------"
+      }
+    ]
+  },
+  {
+    "question_id": 4,
+    "query": "How does DevMate rank and limit the final retrieved contexts?",
+    "section_index": 1,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 600,
+    "original_end": 613,
+    "original_anchor": "contexts.sort(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 602,
+        "anchor_end": 602,
+        "anchor": "contexts.sort(",
+        "source_preview": "597:     # 6. Deduplicate and rank contexts\n598:     # --------------------------------------------------------\n599: \n600:     contexts = _deduplicate_context(contexts)\n601: \n602:     contexts.sort(\n603:         key=lambda item: (\n604:             -item.get(\"score\", 0),\n605:             item[\"file\"],\n606:             item[\"start_line\"],\n607:         )\n608:     )\n609: \n610:     # Keep the original candidate count before limiting.\n611:     total_candidates = len(contexts)\n612: "
+      }
+    ]
+  },
+  {
+    "question_id": 5,
+    "query": "How are duplicate chunk IDs handled before storing embeddings?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 145,
+    "original_end": 176,
+    "original_anchor": "unique_chunks =",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 146,
+        "anchor_end": 146,
+        "anchor": "unique_chunks =",
+        "source_preview": "141:             raise ValueError(\n142:                 \"All embeddings must have the same dimensions.\"\n143:             )\n144: \n145:         # Remove duplicate IDs within the input batch.\n146:         unique_chunks = {\n147:             chunk[\"id\"]: chunk\n148:             for chunk in chunks\n149:         }\n150: \n151:         chunks_to_store = list(unique_chunks.values())\n152: \n153:         for start in range(0, len(chunks_to_store), batch_size):\n154:             batch = chunks_to_store[\n155:                 start:start + batch_size\n156:             ]"
+      }
+    ]
+  },
+  {
+    "question_id": 6,
+    "query": "How does DevMate create repository-specific ChromaDB collection names?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 30,
+    "original_end": 52,
+    "original_anchor": "def _get_collection_name(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 31,
+        "anchor_end": 31,
+        "anchor": "def _get_collection_name(",
+        "source_preview": "26:         self.client = chromadb.PersistentClient(\n27:             path=self.persist_directory\n28:         )\n29: \n30:     @staticmethod\n31:     def _get_collection_name(repository: str) -> str:\n32:         \"\"\"Generate a valid, repository-specific collection name.\"\"\"\n33: \n34:         if not repository or not repository.strip():\n35:             raise ValueError(\"Repository name cannot be empty.\")\n36: \n37:         normalized = repository.strip().lower()\n38: \n39:         safe_name = re.sub(\n40:             r\"[^a-z0-9_-]+\",\n41:             \"_\","
+      }
+    ]
+  },
+  {
+    "question_id": 7,
+    "query": "What does semantic search return when the vector collection is empty?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 179,
+    "original_end": 205,
+    "original_anchor": "collection.count() == 0",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 196,
+        "anchor_end": 196,
+        "anchor": "collection.count() == 0",
+        "source_preview": "191:         if top_k < 1:\n192:             raise ValueError(\"top_k must be at least 1.\")\n193: \n194:         collection = self.get_collection(repository)\n195: \n196:         if collection.count() == 0:\n197:             return []\n198: \n199:         result = collection.query(\n200:             query_embeddings=[query_embedding],\n201:             n_results=min(top_k, collection.count()),\n202:             include=[\n203:                 \"documents\",\n204:                 \"metadatas\",\n205:                 \"distances\",\n206:             ],"
+      }
+    ]
+  },
+  {
+    "question_id": 8,
+    "query": "How does DevMate convert vector distance into a similarity score?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 208,
+    "original_end": 232,
+    "original_anchor": "\"similarity\": max(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 254,
+        "anchor_end": 254,
+        "anchor": "\"similarity\": max(",
+        "source_preview": "249:             matches.append({\n250:                 \"id\": chunk_id,\n251:                 \"text\": document,\n252:                 \"metadata\": metadata,\n253:                 \"distance\": distance,\n254:                 \"similarity\": max(\n255:                     0.0,\n256:                     min(1.0, 1.0 - distance),\n257:                 ),\n258:             })\n259: \n260:         return matches\n261: \n262:     def count_chunks(self, repository: str) -> int:\n263:         \"\"\"Return the number of stored chunks.\"\"\"\n264: "
+      }
+    ]
+  },
+  {
+    "question_id": 9,
+    "query": "How does lexical retrieval prioritize production code over test files?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 60,
+    "original_end": 83,
+    "original_anchor": "def _adjust_score(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 74,
+        "anchor_end": 74,
+        "anchor": "def _adjust_score(",
+        "source_preview": "69:         or filename.startswith(\"test_\")\n70:         or filename.endswith(\"_test.py\")\n71:     )\n72: \n73: \n74: def _adjust_score(\n75:     score: int,\n76:     file_path: str,\n77: ) -> int:\n78:     \"\"\"Prioritize production code over test code.\"\"\"\n79: \n80:     if _is_test_file(file_path):\n81:         return score - 2\n82: \n83:     return score + 1\n84: "
+      }
+    ]
+  },
+  {
+    "question_id": 9,
+    "query": "How does lexical retrieval prioritize production code over test files?",
+    "section_index": 1,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 497,
+    "original_end": 507,
+    "original_anchor": "_adjust_score(",
+    "match_count": 5,
+    "candidates": [
+      {
+        "anchor_start": 74,
+        "anchor_end": 74,
+        "anchor": "_adjust_score(",
+        "source_preview": "69:         or filename.startswith(\"test_\")\n70:         or filename.endswith(\"_test.py\")\n71:     )\n72: \n73: \n74: def _adjust_score(\n75:     score: int,\n76:     file_path: str,\n77: ) -> int:\n78:     \"\"\"Prioritize production code over test code.\"\"\"\n79: \n80:     if _is_test_file(file_path):\n81:         return score - 2\n82: \n83:     return score + 1\n84: "
+      },
+      {
+        "anchor_start": 504,
+        "anchor_end": 504,
+        "anchor": "_adjust_score(",
+        "source_preview": "499:                     _normalize(result[\"name\"]) == _normalize(term)\n500:                 )\n501: \n502:                 base_score = 8 if is_exact else 5\n503: \n504:                 context[\"score\"] = _adjust_score(\n505:                     base_score,\n506:                     context[\"file\"],\n507:                 )\n508: \n509:                 context[\"matched_term\"] = term\n510:                 contexts.append(context)\n511: \n512:         # ----------------------------------------------------\n513:         # 2. Resolved and unresolved references\n514:         # ----------------------------------------------------"
+      },
+      {
+        "anchor_start": 528,
+        "anchor_end": 528,
+        "anchor": "_adjust_score(",
+        "source_preview": "523:             if context.get(\"type\") == \"resolved_reference\":\n524:                 base_score = 6\n525:             else:\n526:                 base_score = 3\n527: \n528:             context[\"score\"] = _adjust_score(\n529:                 base_score,\n530:                 context[\"file\"],\n531:             )\n532: \n533:             context[\"matched_term\"] = term\n534:             contexts.append(context)\n535: \n536:         # ----------------------------------------------------\n537:         # 3. Import statements\n538:         # ----------------------------------------------------"
+      },
+      {
+        "anchor_start": 547,
+        "anchor_end": 547,
+        "anchor": "_adjust_score(",
+        "source_preview": "542:             source_files,\n543:             term,\n544:         )\n545: \n546:         for context in import_results:\n547:             context[\"score\"] = _adjust_score(\n548:                 3,\n549:                 context[\"file\"],\n550:             )\n551: \n552:             context[\"matched_term\"] = term\n553:             contexts.append(context)\n554: \n555:         # ----------------------------------------------------\n556:         # 4. Keyword matches in source code\n557:         # ----------------------------------------------------"
+      },
+      {
+        "anchor_start": 576,
+        "anchor_end": 576,
+        "anchor": "_adjust_score(",
+        "source_preview": "571:                 term,\n572:                 padding,\n573:             )\n574: \n575:             if context:\n576:                 context[\"score\"] = _adjust_score(\n577:                     1,\n578:                     context[\"file\"],\n579:                 )\n580: \n581:                 context[\"matched_term\"] = term\n582:                 contexts.append(context)\n583: \n584:         # ----------------------------------------------------\n585:         # 5. File path matches\n586:         # ----------------------------------------------------"
+      }
+    ]
+  },
+  {
+    "question_id": 10,
+    "query": "How are source snippets extracted with surrounding lines?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 128,
+    "original_end": 160,
+    "original_anchor": "def extract_source_context(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 128,
+        "anchor_end": 128,
+        "anchor": "def extract_source_context(",
+        "source_preview": "123: \n124: # ============================================================\n125: # SOURCE CODE EXTRACTION\n126: # ============================================================\n127: \n128: def extract_source_context(\n129:     source_files: list[dict[str, Any]],\n130:     file_path: str,\n131:     start_line: int,\n132:     end_line: int,\n133:     padding: int = 2,\n134: ) -> dict[str, Any] | None:\n135:     \"\"\"Extract a source-code section with surrounding lines.\"\"\"\n136: \n137:     source_map = _get_source_map(source_files)\n138:     content = source_map.get(file_path)"
+      }
+    ]
+  },
+  {
+    "question_id": 11,
+    "query": "How does DevMate score matching function and class definitions?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 480,
+    "original_end": 510,
+    "original_anchor": "base_score = 8 if is_exact else 5",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 502,
+        "anchor_end": 502,
+        "anchor": "base_score = 8 if is_exact else 5",
+        "source_preview": "497:             if context:\n498:                 is_exact = (\n499:                     _normalize(result[\"name\"]) == _normalize(term)\n500:                 )\n501: \n502:                 base_score = 8 if is_exact else 5\n503: \n504:                 context[\"score\"] = _adjust_score(\n505:                     base_score,\n506:                     context[\"file\"],\n507:                 )\n508: \n509:                 context[\"matched_term\"] = term\n510:                 contexts.append(context)\n511: \n512:         # ----------------------------------------------------"
+      }
+    ]
+  },
+  {
+    "question_id": 12,
+    "query": "How are cross-file references collected for a symbol?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 276,
+    "original_end": 333,
+    "original_anchor": "def retrieve_reference_context(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 276,
+        "anchor_end": 276,
+        "anchor": "def retrieve_reference_context(",
+        "source_preview": "271: \n272: # ============================================================\n273: # REFERENCE CONTEXT\n274: # ============================================================\n275: \n276: def retrieve_reference_context(\n277:     analysis: dict[str, Any],\n278:     source_files: list[dict[str, Any]],\n279:     symbol_name: str,\n280: ) -> list[dict[str, Any]]:\n281:     \"\"\"Retrieve locations where a symbol is called or referenced.\"\"\"\n282: \n283:     cross_file = _get_cross_file_analysis(analysis)\n284: \n285:     references = (\n286:         cross_file.get(\"references\", [])"
+      }
+    ]
+  },
+  {
+    "question_id": 13,
+    "query": "How are related source files found using module dependencies?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 376,
+    "original_end": 439,
+    "original_anchor": "def retrieve_related_file_context(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 376,
+        "anchor_end": 376,
+        "anchor": "def retrieve_related_file_context(",
+        "source_preview": "371: \n372: # ============================================================\n373: # RELATED FILE CONTEXT\n374: # ============================================================\n375: \n376: def retrieve_related_file_context(\n377:     analysis: dict[str, Any],\n378:     source_files: list[dict[str, Any]],\n379:     file_path: str,\n380: ) -> list[dict[str, Any]]:\n381:     \"\"\"Retrieve files directly connected to a given file.\"\"\"\n382: \n383:     related_paths = set()\n384: \n385:     # Direct module dependencies.\n386:     for dependency in _get_module_relationships("
+      }
+    ]
+  },
+  {
+    "question_id": 14,
+    "query": "How is the structured code context package built for repository Q&A?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 665,
+    "original_end": 690,
+    "original_anchor": "def build_context_package(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 665,
+        "anchor_end": 665,
+        "anchor": "def build_context_package(",
+        "source_preview": "660: \n661: # ============================================================\n662: # CONTEXT PACKAGE\n663: # ============================================================\n664: \n665: def build_context_package(\n666:     analysis: dict[str, Any],\n667:     source_files: list[dict[str, Any]],\n668:     query: str,\n669:     max_contexts: int = 20,\n670: ) -> dict[str, Any]:\n671:     \"\"\"Build a structured package for the repository Q&A engine.\"\"\"\n672: \n673:     context_result = retrieve_query_context(\n674:         analysis=analysis,\n675:         source_files=source_files,"
+      }
+    ]
+  },
+  {
+    "question_id": 15,
+    "query": "How does DevMate find keyword matches and rank code contexts?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 559,
+    "original_end": 582,
+    "original_anchor": "search_code_keywords(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 559,
+        "anchor_end": 559,
+        "anchor": "search_code_keywords(",
+        "source_preview": "554: \n555:         # ----------------------------------------------------\n556:         # 4. Keyword matches in source code\n557:         # ----------------------------------------------------\n558: \n559:         keyword_results = search_code_keywords(\n560:             source_files,\n561:             term,\n562:         )\n563: \n564:         for result in keyword_results:\n565:             context = _make_context_record(\n566:                 source_files,\n567:                 result[\"file\"],\n568:                 result[\"line\"],\n569:                 result[\"line\"],"
+      }
+    ]
+  },
+  {
+    "question_id": 15,
+    "query": "How does DevMate find keyword matches and rank code contexts?",
+    "section_index": 1,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 600,
+    "original_end": 613,
+    "original_anchor": "contexts.sort(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 602,
+        "anchor_end": 602,
+        "anchor": "contexts.sort(",
+        "source_preview": "597:     # 6. Deduplicate and rank contexts\n598:     # --------------------------------------------------------\n599: \n600:     contexts = _deduplicate_context(contexts)\n601: \n602:     contexts.sort(\n603:         key=lambda item: (\n604:             -item.get(\"score\", 0),\n605:             item[\"file\"],\n606:             item[\"start_line\"],\n607:         )\n608:     )\n609: \n610:     # Keep the original candidate count before limiting.\n611:     total_candidates = len(contexts)\n612: "
+      }
+    ]
+  },
+  {
+    "question_id": 16,
+    "query": "How are code embeddings validated before being stored in ChromaDB?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 67,
+    "original_end": 101,
+    "original_anchor": "def _validate_chunk(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 68,
+        "anchor_end": 68,
+        "anchor": "def _validate_chunk(",
+        "source_preview": "63:                 \"hnsw:space\": \"cosine\",\n64:             },\n65:         )\n66: \n67:     @staticmethod\n68:     def _validate_chunk(chunk: dict[str, Any]) -> None:\n69:         \"\"\"Validate a chunk before storing it.\"\"\"\n70: \n71:         required_fields = [\n72:             \"id\",\n73:             \"text\",\n74:             \"embedding\",\n75:             \"metadata\",\n76:         ]\n77: \n78:         for field in required_fields:"
+      }
+    ]
+  },
+  {
+    "question_id": 16,
+    "query": "How are code embeddings validated before being stored in ChromaDB?",
+    "section_index": 1,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 104,
+    "original_end": 142,
+    "original_anchor": "embedding_dimensions =",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 135,
+        "anchor_end": 135,
+        "anchor": "embedding_dimensions =",
+        "source_preview": "130:                     \"Chunk repository does not match target collection.\"\n131:                 )\n132: \n133:         collection = self.get_collection(repository)\n134: \n135:         embedding_dimensions = {\n136:             len(chunk[\"embedding\"])\n137:             for chunk in chunks\n138:         }\n139: \n140:         if len(embedding_dimensions) != 1:\n141:             raise ValueError(\n142:                 \"All embeddings must have the same dimensions.\"\n143:             )\n144: \n145:         # Remove duplicate IDs within the input batch."
+      }
+    ]
+  },
+  {
+    "question_id": 17,
+    "query": "How is the HybridRetriever initialized with injectable embedding and vector-store dependencies?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 13,
+    "original_end": 24,
+    "original_anchor": "embedding_service or EmbeddingService()",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 27,
+        "anchor_end": 27,
+        "anchor": "embedding_service or EmbeddingService()",
+        "source_preview": "22:         embedding_service: EmbeddingService | None = None,\n23:         vector_store: VectorStore | None = None,\n24:         enable_hierarchy: bool = False,\n25:     ):\n26:         self.embedding_service = (\n27:             embedding_service or EmbeddingService()\n28:         )\n29: \n30:         self.vector_store = vector_store or VectorStore()\n31: \n32:         self.hierarchy_router = None\n33: \n34:         if enable_hierarchy:\n35: \n36:             self.hierarchy_router = HierarchicalRetriever(\n37:                 persist_directory=("
+      }
+    ]
+  },
+  {
+    "question_id": 18,
+    "query": "What happens when a retrieval query is empty or contains only whitespace?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 65,
+    "original_end": 75,
+    "original_anchor": "insufficient_context",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 227,
+        "anchor_end": 227,
+        "anchor": "insufficient_context",
+        "source_preview": "222:                 \"total_contexts\": 0,\n223:                 \"lexical_results\": 0,\n224:                 \"semantic_results\": 0,\n225:                 \"contexts\": [],\n226:                 \"related_files\": [],\n227:                 \"insufficient_context\": True,\n228:             }\n229: \n230:         repository = repository or analysis.get(\"repository\")\n231: \n232:         if not repository:\n233:             raise ValueError(\n234:                 \"Repository identifier is required for hybrid retrieval.\"\n235:             )\n236: \n237:         # ----------------------------------------------------"
+      },
+      {
+        "anchor_start": 427,
+        "anchor_end": 427,
+        "anchor": "insufficient_context",
+        "source_preview": "422:             \"lexical_results\": len(lexical_contexts),\n423:             \"semantic_results\": len(semantic_contexts),\n424:             \"total_candidates\": len(combined_contexts),\n425:             \"contexts\": selected_contexts,\n426:             \"related_files\": lexical_package[\"related_files\"],\n427:             \"insufficient_context\": len(selected_contexts) == 0,\n428:             \"retrieval_method\": \"hybrid_rrf\",\n429:         }"
+      }
+    ]
+  },
+  {
+    "question_id": 19,
+    "query": "How does HybridRetriever determine the repository identifier when none is passed explicitly?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 77,
+    "original_end": 82,
+    "original_anchor": "analysis.get(\"repository\")",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 90,
+        "anchor_end": 90,
+        "anchor": "analysis.get(\"repository\")",
+        "source_preview": "85:             or not query\n86:             or not query.strip()\n87:         ):\n88:             return self._retrieve_ranked(**arguments)\n89: \n90:         repository = repository or analysis.get(\"repository\")\n91: \n92:         if not repository:\n93:             return self._retrieve_ranked(**arguments)\n94: \n95:         arguments[\"repository\"] = repository\n96: \n97:         # Generate the query embedding exactly once.\n98:         query_embedding = self.embedding_service.embed_query(\n99:             query\n100:         )"
+      },
+      {
+        "anchor_start": 230,
+        "anchor_end": 230,
+        "anchor": "analysis.get(\"repository\")",
+        "source_preview": "225:                 \"contexts\": [],\n226:                 \"related_files\": [],\n227:                 \"insufficient_context\": True,\n228:             }\n229: \n230:         repository = repository or analysis.get(\"repository\")\n231: \n232:         if not repository:\n233:             raise ValueError(\n234:                 \"Repository identifier is required for hybrid retrieval.\"\n235:             )\n236: \n237:         # ----------------------------------------------------\n238:         # 1. Existing lexical and contextual retrieval\n239:         # ----------------------------------------------------\n240: "
+      }
+    ]
+  },
+  {
+    "question_id": 20,
+    "query": "Why does hybrid retrieval require a repository identifier?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 77,
+    "original_end": 82,
+    "original_anchor": "Repository identifier is required",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 234,
+        "anchor_end": 234,
+        "anchor": "Repository identifier is required",
+        "source_preview": "229: \n230:         repository = repository or analysis.get(\"repository\")\n231: \n232:         if not repository:\n233:             raise ValueError(\n234:                 \"Repository identifier is required for hybrid retrieval.\"\n235:             )\n236: \n237:         # ----------------------------------------------------\n238:         # 1. Existing lexical and contextual retrieval\n239:         # ----------------------------------------------------\n240: \n241:         # if allowed_files is not None:\n242:         #     allowed_file_set = set(allowed_files)\n243: \n244:         #     source_files = ["
+      }
+    ]
+  },
+  {
+    "question_id": 21,
+    "query": "How many lexical contexts are requested before the RRF merge?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 88,
+    "original_end": 95,
+    "original_anchor": "max_contexts=max_contexts * 2",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 254,
+        "anchor_end": 254,
+        "anchor": "max_contexts=max_contexts * 2",
+        "source_preview": "249:         \n250:         lexical_package = build_context_package(\n251:             analysis=analysis,\n252:             source_files=source_files,\n253:             query=query,\n254:             max_contexts=max_contexts * 2,\n255:         )\n256: \n257:         lexical_contexts = lexical_package[\"code_context\"]\n258: \n259:         # if allowed_files is not None:\n260:         #     allowed_file_set = set(allowed_files)\n261:         #\n262:         #     lexical_contexts = [\n263:         #         context\n264:         #         for context in lexical_contexts"
+      }
+    ]
+  },
+  {
+    "question_id": 22,
+    "query": "How does the retriever create embeddings for natural-language questions?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 101,
+    "original_end": 107,
+    "original_anchor": "embed_query(query)",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 98,
+        "anchor_end": 100,
+        "anchor": "embed_query(\n            query\n        )",
+        "source_preview": "93:             return self._retrieve_ranked(**arguments)\n94: \n95:         arguments[\"repository\"] = repository\n96: \n97:         # Generate the query embedding exactly once.\n98:         query_embedding = self.embedding_service.embed_query(\n99:             query\n100:         )\n101: \n102:         arguments[\"query_embedding\"] = query_embedding\n103: \n104:         scope = None\n105: \n106:         try:\n107: \n108:             scope = self.hierarchy_router.select_scope(\n109:                 repository=repository,\n110:                 query_embedding=query_embedding,"
+      },
+      {
+        "anchor_start": 273,
+        "anchor_end": 275,
+        "anchor": "embed_query(\n                query\n            )",
+        "source_preview": "268:         # ----------------------------------------------------\n269:         # 2. Semantic retrieval through ChromaDB\n270:         # ----------------------------------------------------\n271: \n272:         if query_embedding is None:\n273:             query_embedding = self.embedding_service.embed_query(\n274:                 query\n275:             )\n276: \n277:         search_options = {}\n278: \n279:         if allowed_chunk_ids is not None:\n280:             search_options[\"allowed_ids\"] = allowed_chunk_ids\n281: \n282:         semantic_results = self.vector_store.search(\n283:             repository=repository,\n284:             query_embedding=query_embedding,\n285:             top_k=semantic_top_k,"
+      }
+    ]
+  },
+  {
+    "question_id": 23,
+    "query": "Which metadata fields are required to turn a semantic vector result into a source-code context?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 134,
+    "original_end": 146,
+    "original_anchor": "start_line is None",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 323,
+        "anchor_end": 323,
+        "anchor": "start_line is None",
+        "source_preview": "318:             start_line = metadata.get(\"start_line\")\n319:             end_line = metadata.get(\"end_line\")\n320: \n321:             if (\n322:                 not file_path\n323:                 or start_line is None\n324:                 or end_line is None\n325:             ):\n326:                 continue\n327: \n328:             source = extract_source_context(\n329:                 source_files=source_files,\n330:                 file_path=file_path,\n331:                 start_line=int(start_line),\n332:                 end_line=int(end_line),\n333:                 padding=2,"
+      }
+    ]
+  },
+  {
+    "question_id": 24,
+    "query": "How does hybrid retrieval recover source code for a semantic match?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 148,
+    "original_end": 154,
+    "original_anchor": "extract_source_context(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 328,
+        "anchor_end": 328,
+        "anchor": "extract_source_context(",
+        "source_preview": "323:                 or start_line is None\n324:                 or end_line is None\n325:             ):\n326:                 continue\n327: \n328:             source = extract_source_context(\n329:                 source_files=source_files,\n330:                 file_path=file_path,\n331:                 start_line=int(start_line),\n332:                 end_line=int(end_line),\n333:                 padding=2,\n334:             )\n335: \n336:             if source is None:\n337:                 continue\n338: "
+      }
+    ]
+  },
+  {
+    "question_id": 25,
+    "query": "What happens when a semantic result points to a file that is absent from the supplied source files?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 148,
+    "original_end": 157,
+    "original_anchor": "if source is None",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 336,
+        "anchor_end": 336,
+        "anchor": "if source is None",
+        "source_preview": "331:                 start_line=int(start_line),\n332:                 end_line=int(end_line),\n333:                 padding=2,\n334:             )\n335: \n336:             if source is None:\n337:                 continue\n338: \n339:             context = {\n340:                 **source,\n341:                 \"type\": \"semantic_match\",\n342:                 \"symbol\": metadata.get(\"symbol\"),\n343:                 \"semantic_similarity\": result.get(\"similarity\"),\n344:                 \"vector_distance\": result.get(\"distance\"),\n345:                 \"vector_chunk_id\": result.get(\"id\"),\n346:                 \"retrieval_sources\": [\"semantic\"],"
+      }
+    ]
+  },
+  {
+    "question_id": 26,
+    "query": "How are semantic similarity, vector distance and chunk ID preserved in a retrieved context?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 159,
+    "original_end": 168,
+    "original_anchor": "semantic_similarity",
+    "match_count": 3,
+    "candidates": [
+      {
+        "anchor_start": 343,
+        "anchor_end": 343,
+        "anchor": "semantic_similarity",
+        "source_preview": "338: \n339:             context = {\n340:                 **source,\n341:                 \"type\": \"semantic_match\",\n342:                 \"symbol\": metadata.get(\"symbol\"),\n343:                 \"semantic_similarity\": result.get(\"similarity\"),\n344:                 \"vector_distance\": result.get(\"distance\"),\n345:                 \"vector_chunk_id\": result.get(\"id\"),\n346:                 \"retrieval_sources\": [\"semantic\"],\n347:                 \"rrf_score\": 0.0,\n348:             }\n349: \n350:             semantic_contexts.append(context)\n351: \n352:         # ----------------------------------------------------\n353:         # 5. Apply Reciprocal Rank Fusion"
+      },
+      {
+        "anchor_start": 384,
+        "anchor_end": 384,
+        "anchor": "semantic_similarity",
+        "source_preview": "379:                 existing = source_contexts[key]\n380: \n381:                 if \"semantic\" not in existing[\"retrieval_sources\"]:\n382:                     existing[\"retrieval_sources\"].append(\"semantic\")\n383: \n384:                 existing[\"semantic_similarity\"] = (\n385:                     context[\"semantic_similarity\"]\n386:                 )\n387:                 existing[\"vector_distance\"] = (\n388:                     context[\"vector_distance\"]\n389:                 )\n390:                 existing[\"vector_chunk_id\"] = (\n391:                     context[\"vector_chunk_id\"]\n392:                 )\n393: \n394:             source_contexts[key][\"rrf_score\"] += ("
+      },
+      {
+        "anchor_start": 385,
+        "anchor_end": 385,
+        "anchor": "semantic_similarity",
+        "source_preview": "380: \n381:                 if \"semantic\" not in existing[\"retrieval_sources\"]:\n382:                     existing[\"retrieval_sources\"].append(\"semantic\")\n383: \n384:                 existing[\"semantic_similarity\"] = (\n385:                     context[\"semantic_similarity\"]\n386:                 )\n387:                 existing[\"vector_distance\"] = (\n388:                     context[\"vector_distance\"]\n389:                 )\n390:                 existing[\"vector_chunk_id\"] = (\n391:                     context[\"vector_chunk_id\"]\n392:                 )\n393: \n394:             source_contexts[key][\"rrf_score\"] += (\n395:                 self._reciprocal_rank(rank, rrf_k)"
+      }
+    ]
+  },
+  {
+    "question_id": 27,
+    "query": "How does RRF assign a score to a lexical result based on its rank?",
+    "section_index": 0,
+    "file": "src/devmate/services/hybrid_retrieval.py",
+    "original_start": 176,
+    "original_end": 187,
+    "original_anchor": "_reciprocal_rank(rank, rrf_k)",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 366,
+        "anchor_end": 366,
+        "anchor": "_reciprocal_rank(rank, rrf_k)",
+        "source_preview": "361: \n362:             if key not in source_contexts:\n363:                 continue\n364: \n365:             source_contexts[key][\"rrf_score\"] += (\n366:                 self._reciprocal_rank(rank, rrf_k)\n367:             )\n368: \n369:         for rank, context in enumerate(\n370:             semantic_contexts,\n371:             start=1,\n372:         ):\n373:             key = self._context_key(context)\n374: \n375:             if key not in source_contexts:\n376:                 source_contexts[key] = context"
+      },
+      {
+        "anchor_start": 395,
+        "anchor_end": 395,
+        "anchor": "_reciprocal_rank(rank, rrf_k)",
+        "source_preview": "390:                 existing[\"vector_chunk_id\"] = (\n391:                     context[\"vector_chunk_id\"]\n392:                 )\n393: \n394:             source_contexts[key][\"rrf_score\"] += (\n395:                 self._reciprocal_rank(rank, rrf_k)\n396:             )\n397: \n398:         # ----------------------------------------------------\n399:         # 6. Sort combined results\n400:         # ----------------------------------------------------\n401: \n402:         combined_contexts = list(source_contexts.values())\n403: \n404:         combined_contexts.sort(\n405:             key=lambda item: ("
+      }
+    ]
+  },
+  {
+    "question_id": 28,
+    "query": "How does VectorStore initialize its persistent ChromaDB directory?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 15,
+    "original_end": 28,
+    "original_anchor": "PersistentClient(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 26,
+        "anchor_end": 26,
+        "anchor": "PersistentClient(",
+        "source_preview": "21:         Path(self.persist_directory).mkdir(\n22:             parents=True,\n23:             exist_ok=True,\n24:         )\n25: \n26:         self.client = chromadb.PersistentClient(\n27:             path=self.persist_directory\n28:         )\n29: \n30:     @staticmethod\n31:     def _get_collection_name(repository: str) -> str:\n32:         \"\"\"Generate a valid, repository-specific collection name.\"\"\"\n33: \n34:         if not repository or not repository.strip():\n35:             raise ValueError(\"Repository name cannot be empty.\")\n36: "
+      }
+    ]
+  },
+  {
+    "question_id": 29,
+    "query": "How does VectorStore normalize repository names and avoid collection-name collisions?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 30,
+    "original_end": 52,
+    "original_anchor": "repository_hash",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 46,
+        "anchor_end": 46,
+        "anchor": "repository_hash",
+        "source_preview": "41:             \"_\",\n42:             normalized,\n43:         ).strip(\"_-\")\n44: \n45:         # Hash prevents collisions between similar repository names.\n46:         repository_hash = hashlib.sha256(\n47:             normalized.encode(\"utf-8\")\n48:         ).hexdigest()[:10]\n49: \n50:         collection_name = f\"devmate_{safe_name[:40]}_{repository_hash}\"\n51: \n52:         return collection_name\n53: \n54:     def get_collection(self, repository: str):\n55:         \"\"\"Get or create a collection for a repository.\"\"\"\n56: "
+      },
+      {
+        "anchor_start": 50,
+        "anchor_end": 50,
+        "anchor": "repository_hash",
+        "source_preview": "45:         # Hash prevents collisions between similar repository names.\n46:         repository_hash = hashlib.sha256(\n47:             normalized.encode(\"utf-8\")\n48:         ).hexdigest()[:10]\n49: \n50:         collection_name = f\"devmate_{safe_name[:40]}_{repository_hash}\"\n51: \n52:         return collection_name\n53: \n54:     def get_collection(self, repository: str):\n55:         \"\"\"Get or create a collection for a repository.\"\"\"\n56: \n57:         collection_name = self._get_collection_name(repository)\n58: \n59:         return self.client.get_or_create_collection(\n60:             name=collection_name,"
+      }
+    ]
+  },
+  {
+    "question_id": 30,
+    "query": "How does VectorStore create or retrieve a repository-specific ChromaDB collection?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 54,
+    "original_end": 65,
+    "original_anchor": "get_or_create_collection(",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 59,
+        "anchor_end": 59,
+        "anchor": "get_or_create_collection(",
+        "source_preview": "54:     def get_collection(self, repository: str):\n55:         \"\"\"Get or create a collection for a repository.\"\"\"\n56: \n57:         collection_name = self._get_collection_name(repository)\n58: \n59:         return self.client.get_or_create_collection(\n60:             name=collection_name,\n61:             metadata={\n62:                 \"description\": f\"Code embeddings for {repository}\",\n63:                 \"hnsw:space\": \"cosine\",\n64:             },\n65:         )\n66: \n67:     @staticmethod\n68:     def _validate_chunk(chunk: dict[str, Any]) -> None:\n69:         \"\"\"Validate a chunk before storing it.\"\"\""
+      }
+    ]
+  },
+  {
+    "question_id": 31,
+    "query": "Which fields must every stored code chunk contain?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 67,
+    "original_end": 83,
+    "original_anchor": "required_fields",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 71,
+        "anchor_end": 71,
+        "anchor": "required_fields",
+        "source_preview": "66: \n67:     @staticmethod\n68:     def _validate_chunk(chunk: dict[str, Any]) -> None:\n69:         \"\"\"Validate a chunk before storing it.\"\"\"\n70: \n71:         required_fields = [\n72:             \"id\",\n73:             \"text\",\n74:             \"embedding\",\n75:             \"metadata\",\n76:         ]\n77: \n78:         for field in required_fields:\n79:             if field not in chunk:\n80:                 raise ValueError(\n81:                     f\"Chunk is missing required field: {field}\""
+      },
+      {
+        "anchor_start": 78,
+        "anchor_end": 78,
+        "anchor": "required_fields",
+        "source_preview": "73:             \"text\",\n74:             \"embedding\",\n75:             \"metadata\",\n76:         ]\n77: \n78:         for field in required_fields:\n79:             if field not in chunk:\n80:                 raise ValueError(\n81:                     f\"Chunk is missing required field: {field}\"\n82:                 )\n83: \n84:         if not chunk[\"id\"]:\n85:             raise ValueError(\"Chunk ID cannot be empty.\")\n86: \n87:         if not chunk[\"text\"]:\n88:             raise ValueError(\"Chunk text cannot be empty.\")"
+      }
+    ]
+  },
+  {
+    "question_id": 32,
+    "query": "How does VectorStore reject chunks with empty IDs, text or embeddings?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 84,
+    "original_end": 92,
+    "original_anchor": "Chunk embedding cannot be empty.",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 91,
+        "anchor_end": 91,
+        "anchor": "Chunk embedding cannot be empty.",
+        "source_preview": "86: \n87:         if not chunk[\"text\"]:\n88:             raise ValueError(\"Chunk text cannot be empty.\")\n89: \n90:         if not chunk[\"embedding\"]:\n91:             raise ValueError(\"Chunk embedding cannot be empty.\")\n92: \n93:         if not isinstance(chunk[\"metadata\"], dict):\n94:             raise ValueError(\"Chunk metadata must be a dictionary.\")\n95: \n96:         if any(\n97:             not isinstance(value, (str, int, float, bool))\n98:             for value in chunk[\"metadata\"].values()\n99:         ):\n100:             raise ValueError(\n101:                 \"ChromaDB metadata values must be scalar values.\""
+      }
+    ]
+  },
+  {
+    "question_id": 33,
+    "query": "How does VectorStore validate ChromaDB metadata values?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 93,
+    "original_end": 102,
+    "original_anchor": "metadata values must be scalar",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 101,
+        "anchor_end": 101,
+        "anchor": "metadata values must be scalar",
+        "source_preview": "96:         if any(\n97:             not isinstance(value, (str, int, float, bool))\n98:             for value in chunk[\"metadata\"].values()\n99:         ):\n100:             raise ValueError(\n101:                 \"ChromaDB metadata values must be scalar values.\"\n102:             )\n103: \n104:     def add_chunks(\n105:         self,\n106:         repository: str,\n107:         chunks: list[dict[str, Any]],\n108:         batch_size: int = 100,\n109:     ) -> int:\n110:         \"\"\"Insert or update code chunks and their embeddings.\"\"\"\n111: "
+      }
+    ]
+  },
+  {
+    "question_id": 34,
+    "query": "What happens when add_chunks receives an empty list?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 104,
+    "original_end": 114,
+    "original_anchor": "if not chunks",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 112,
+        "anchor_end": 112,
+        "anchor": "if not chunks",
+        "source_preview": "107:         chunks: list[dict[str, Any]],\n108:         batch_size: int = 100,\n109:     ) -> int:\n110:         \"\"\"Insert or update code chunks and their embeddings.\"\"\"\n111: \n112:         if not chunks:\n113:             return 0\n114: \n115:         if batch_size < 1:\n116:             raise ValueError(\"batch_size must be at least 1.\")\n117: \n118:         for chunk in chunks:\n119:             self._validate_chunk(chunk)\n120: \n121:             chunk_repository = (\n122:                 chunk[\"metadata\"].get(\"repository\", \"\")"
+      }
+    ]
+  },
+  {
+    "question_id": 35,
+    "query": "How does VectorStore validate that a chunk belongs to the target repository?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 118,
+    "original_end": 132,
+    "original_anchor": "Chunk repository does not match target collection.",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 130,
+        "anchor_end": 130,
+        "anchor": "Chunk repository does not match target collection.",
+        "source_preview": "125:             if (\n126:                 chunk_repository\n127:                 and chunk_repository != repository\n128:             ):\n129:                 raise ValueError(\n130:                     \"Chunk repository does not match target collection.\"\n131:                 )\n132: \n133:         collection = self.get_collection(repository)\n134: \n135:         embedding_dimensions = {\n136:             len(chunk[\"embedding\"])\n137:             for chunk in chunks\n138:         }\n139: \n140:         if len(embedding_dimensions) != 1:"
+      }
+    ]
+  },
+  {
+    "question_id": 36,
+    "query": "Why must all embeddings in a batch have the same dimensions?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 133,
+    "original_end": 143,
+    "original_anchor": "embedding_dimensions",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 135,
+        "anchor_end": 135,
+        "anchor": "embedding_dimensions",
+        "source_preview": "130:                     \"Chunk repository does not match target collection.\"\n131:                 )\n132: \n133:         collection = self.get_collection(repository)\n134: \n135:         embedding_dimensions = {\n136:             len(chunk[\"embedding\"])\n137:             for chunk in chunks\n138:         }\n139: \n140:         if len(embedding_dimensions) != 1:\n141:             raise ValueError(\n142:                 \"All embeddings must have the same dimensions.\"\n143:             )\n144: \n145:         # Remove duplicate IDs within the input batch."
+      },
+      {
+        "anchor_start": 140,
+        "anchor_end": 140,
+        "anchor": "embedding_dimensions",
+        "source_preview": "135:         embedding_dimensions = {\n136:             len(chunk[\"embedding\"])\n137:             for chunk in chunks\n138:         }\n139: \n140:         if len(embedding_dimensions) != 1:\n141:             raise ValueError(\n142:                 \"All embeddings must have the same dimensions.\"\n143:             )\n144: \n145:         # Remove duplicate IDs within the input batch.\n146:         unique_chunks = {\n147:             chunk[\"id\"]: chunk\n148:             for chunk in chunks\n149:         }\n150: "
+      }
+    ]
+  },
+  {
+    "question_id": 37,
+    "query": "How does VectorStore remove duplicate chunk IDs before upserting?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 145,
+    "original_end": 176,
+    "original_anchor": "unique_chunks =",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 146,
+        "anchor_end": 146,
+        "anchor": "unique_chunks =",
+        "source_preview": "141:             raise ValueError(\n142:                 \"All embeddings must have the same dimensions.\"\n143:             )\n144: \n145:         # Remove duplicate IDs within the input batch.\n146:         unique_chunks = {\n147:             chunk[\"id\"]: chunk\n148:             for chunk in chunks\n149:         }\n150: \n151:         chunks_to_store = list(unique_chunks.values())\n152: \n153:         for start in range(0, len(chunks_to_store), batch_size):\n154:             batch = chunks_to_store[\n155:                 start:start + batch_size\n156:             ]"
+      }
+    ]
+  },
+  {
+    "question_id": 38,
+    "query": "How does VectorStore split large chunk batches before writing them to ChromaDB?",
+    "section_index": 0,
+    "file": "src/devmate/services/vector_store.py",
+    "original_start": 153,
+    "original_end": 175,
+    "original_anchor": "for start in range(0, len(chunks_to_store), batch_size):",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 153,
+        "anchor_end": 153,
+        "anchor": "for start in range(0, len(chunks_to_store), batch_size):",
+        "source_preview": "148:             for chunk in chunks\n149:         }\n150: \n151:         chunks_to_store = list(unique_chunks.values())\n152: \n153:         for start in range(0, len(chunks_to_store), batch_size):\n154:             batch = chunks_to_store[\n155:                 start:start + batch_size\n156:             ]\n157: \n158:             collection.upsert(\n159:                 ids=[\n160:                     chunk[\"id\"]\n161:                     for chunk in batch\n162:                 ],\n163:                 documents=["
+      }
+    ]
+  },
+  {
+    "question_id": 39,
+    "query": "How does context retrieval normalize search terms?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 19,
+    "original_end": 21,
+    "original_anchor": "value.strip().lower()",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 20,
+        "anchor_end": 20,
+        "anchor": "value.strip().lower()",
+        "source_preview": "15: # ============================================================\n16: # BASIC HELPERS\n17: # ============================================================\n18: \n19: def _normalize(value: str) -> str:\n20:     return value.strip().lower()\n21: \n22: \n23: def _get_source_map(\n24:     source_files: list[dict[str, Any]],\n25: ) -> dict[str, str]:\n26:     \"\"\"Build a mapping of repository paths to source content.\"\"\"\n27: \n28:     return {\n29:         item[\"path\"]: item.get(\"content\", \"\")\n30:         for item in source_files"
+      }
+    ]
+  },
+  {
+    "question_id": 40,
+    "query": "How does context retrieval build a map from repository paths to source contents?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 23,
+    "original_end": 32,
+    "original_anchor": "item[\"path\"]",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 29,
+        "anchor_end": 29,
+        "anchor": "item[\"path\"]",
+        "source_preview": "24:     source_files: list[dict[str, Any]],\n25: ) -> dict[str, str]:\n26:     \"\"\"Build a mapping of repository paths to source content.\"\"\"\n27: \n28:     return {\n29:         item[\"path\"]: item.get(\"content\", \"\")\n30:         for item in source_files\n31:         if item.get(\"path\")\n32:     }\n33: \n34: \n35: def _get_file_analysis(\n36:     analysis: dict[str, Any],\n37:     file_path: str,\n38: ) -> dict[str, Any] | None:\n39:     \"\"\"Find a file's AST analysis.\"\"\""
+      }
+    ]
+  },
+  {
+    "question_id": 41,
+    "query": "How does context retrieval identify whether a file is a test file?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 60,
+    "original_end": 71,
+    "original_anchor": "filename.startswith(\"test_\")",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 69,
+        "anchor_end": 69,
+        "anchor": "filename.startswith(\"test_\")",
+        "source_preview": "64:     filename = normalized.split(\"/\")[-1]\n65: \n66:     return (\n67:         normalized.startswith(\"tests/\")\n68:         or \"/tests/\" in normalized\n69:         or filename.startswith(\"test_\")\n70:         or filename.endswith(\"_test.py\")\n71:     )\n72: \n73: \n74: def _adjust_score(\n75:     score: int,\n76:     file_path: str,\n77: ) -> int:\n78:     \"\"\"Prioritize production code over test code.\"\"\"\n79: "
+      }
+    ]
+  },
+  {
+    "question_id": 42,
+    "query": "What words are excluded when extracting meaningful terms from a natural-language query?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 86,
+    "original_end": 121,
+    "original_anchor": "ignored_words =",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 89,
+        "anchor_end": 89,
+        "anchor": "ignored_words =",
+        "source_preview": "84: \n85: \n86: def _extract_terms(query: str) -> list[str]:\n87:     \"\"\"Extract meaningful search terms from a natural-language query.\"\"\"\n88: \n89:     ignored_words = {\n90:         \"what\", \"where\", \"when\", \"which\", \"who\",\n91:         \"how\", \"does\", \"do\", \"did\", \"is\", \"are\",\n92:         \"was\", \"were\", \"the\", \"a\", \"an\", \"and\",\n93:         \"or\", \"to\", \"of\", \"in\", \"on\", \"for\",\n94:         \"with\", \"from\", \"this\", \"that\", \"it\",\n95:         \"explain\", \"show\", \"tell\", \"me\", \"about\",\n96:         \"work\", \"works\", \"working\",\n97:         \"devmate\", \"retrieve\", \"retrieves\",\n98:         \"retrieving\", \"code\", \"repository\",\n99:         \"file\", \"files\", \"function\", \"functions\","
+      }
+    ]
+  },
+  {
+    "question_id": 43,
+    "query": "How does extract_source_context calculate padded source line boundaries?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 128,
+    "original_end": 160,
+    "original_anchor": "start = max(1, start_line - padding)",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 148,
+        "anchor_end": 148,
+        "anchor": "start = max(1, start_line - padding)",
+        "source_preview": "143:     lines = content.splitlines()\n144: \n145:     if not lines:\n146:         return None\n147: \n148:     start = max(1, start_line - padding)\n149:     end = min(len(lines), end_line + padding)\n150: \n151:     snippet = \"\\n\".join(\n152:         f\"{line_number}: {lines[line_number - 1]}\"\n153:         for line_number in range(start, end + 1)\n154:     )\n155: \n156:     return {\n157:         \"file\": file_path,\n158:         \"start_line\": start,"
+      }
+    ]
+  },
+  {
+    "question_id": 44,
+    "query": "What information is included in a generated source context record?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 148,
+    "original_end": 160,
+    "original_anchor": "\"snippet\": snippet",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 160,
+        "anchor_end": 160,
+        "anchor": "\"snippet\": snippet",
+        "source_preview": "155: \n156:     return {\n157:         \"file\": file_path,\n158:         \"start_line\": start,\n159:         \"end_line\": end,\n160:         \"snippet\": snippet,\n161:     }\n162: \n163: \n164: def _extract_line_context(\n165:     source_files: list[dict[str, Any]],\n166:     file_path: str,\n167:     line: int,\n168:     padding: int = 2,\n169: ) -> dict[str, Any] | None:\n170:     return extract_source_context("
+      }
+    ]
+  },
+  {
+    "question_id": 45,
+    "query": "How does context retrieval create a standard context record from a source range?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 183,
+    "original_end": 209,
+    "original_anchor": "\"type\": context_type",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 207,
+        "anchor_end": 207,
+        "anchor": "\"type\": context_type",
+        "source_preview": "202:     if source is None:\n203:         return None\n204: \n205:     return {\n206:         **source,\n207:         \"type\": context_type,\n208:         \"symbol\": symbol,\n209:     }\n210: \n211: \n212: def _deduplicate_context(\n213:     contexts: list[dict[str, Any]],\n214: ) -> list[dict[str, Any]]:\n215:     \"\"\"Remove duplicate source sections, retaining the highest score.\"\"\"\n216: \n217:     unique = {}"
+      }
+    ]
+  },
+  {
+    "question_id": 46,
+    "query": "How does context retrieval deduplicate identical file and line-range contexts?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 212,
+    "original_end": 234,
+    "original_anchor": "unique[key] = context",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 232,
+        "anchor_end": 232,
+        "anchor": "unique[key] = context",
+        "source_preview": "227: \n228:         if (\n229:             existing is None\n230:             or context.get(\"score\", 0) > existing.get(\"score\", 0)\n231:         ):\n232:             unique[key] = context\n233: \n234:     return list(unique.values())\n235: \n236: \n237: # ============================================================\n238: # SYMBOL CONTEXT\n239: # ============================================================\n240: \n241: def retrieve_symbol_context(\n242:     analysis: dict[str, Any],"
+      }
+    ]
+  },
+  {
+    "question_id": 47,
+    "query": "How are exact symbol definitions retrieved from AST analysis?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 241,
+    "original_end": 269,
+    "original_anchor": "search_symbols(",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 248,
+        "anchor_end": 248,
+        "anchor": "search_symbols(",
+        "source_preview": "243:     source_files: list[dict[str, Any]],\n244:     symbol_name: str,\n245: ) -> list[dict[str, Any]]:\n246:     \"\"\"Retrieve definitions of a function, class, or method.\"\"\"\n247: \n248:     definitions = search_symbols(\n249:         analysis,\n250:         symbol_name,\n251:         exact=True,\n252:     )\n253: \n254:     contexts = []\n255: \n256:     for definition in definitions:\n257:         context = _make_context_record(\n258:             source_files=source_files,"
+      },
+      {
+        "anchor_start": 481,
+        "anchor_end": 481,
+        "anchor": "search_symbols(",
+        "source_preview": "476: \n477:         # ----------------------------------------------------\n478:         # 1. Symbol definitions\n479:         # ----------------------------------------------------\n480: \n481:         symbol_results = search_symbols(\n482:             analysis,\n483:             term,\n484:         )\n485: \n486:         for result in symbol_results:\n487:             context = _make_context_record(\n488:                 source_files,\n489:                 result[\"file\"],\n490:                 result[\"line\"],\n491:                 result.get(\"end_line\") or result[\"line\"],"
+      }
+    ]
+  },
+  {
+    "question_id": 48,
+    "query": "How does reference retrieval distinguish resolved and unresolved references?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 276,
+    "original_end": 333,
+    "original_anchor": "\"resolved_reference\"",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 319,
+        "anchor_end": 319,
+        "anchor": "\"resolved_reference\"",
+        "source_preview": "314:             source_files=source_files,\n315:             file_path=source_path,\n316:             start_line=line,\n317:             end_line=line,\n318:             context_type=(\n319:                 \"resolved_reference\"\n320:                 if reference.get(\"resolved\")\n321:                 else \"unresolved_reference\"\n322:             ),\n323:             symbol=qualified_name or name,\n324:         )\n325: \n326:         if context:\n327:             context[\"reference_type\"] = reference.get(\n328:                 \"reference_type\"\n329:             )"
+      },
+      {
+        "anchor_start": 523,
+        "anchor_end": 523,
+        "anchor": "\"resolved_reference\"",
+        "source_preview": "518:             source_files,\n519:             term,\n520:         )\n521: \n522:         for context in reference_results:\n523:             if context.get(\"type\") == \"resolved_reference\":\n524:                 base_score = 6\n525:             else:\n526:                 base_score = 3\n527: \n528:             context[\"score\"] = _adjust_score(\n529:                 base_score,\n530:                 context[\"file\"],\n531:             )\n532: \n533:             context[\"matched_term\"] = term"
+      }
+    ]
+  },
+  {
+    "question_id": 49,
+    "query": "How does import-context retrieval locate and extract import statements?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 340,
+    "original_end": 369,
+    "original_anchor": "search_imports(analysis, query)",
+    "match_count": 1,
+    "candidates": [
+      {
+        "anchor_start": 347,
+        "anchor_end": 347,
+        "anchor": "search_imports(analysis, query)",
+        "source_preview": "342:     source_files: list[dict[str, Any]],\n343:     query: str,\n344: ) -> list[dict[str, Any]]:\n345:     \"\"\"Retrieve relevant import statements.\"\"\"\n346: \n347:     imports = search_imports(analysis, query)\n348:     contexts = []\n349: \n350:     for imported in imports:\n351:         file_path = imported[\"file\"]\n352:         line = imported.get(\"line\")\n353: \n354:         if not line:\n355:             continue\n356: \n357:         context = _make_context_record("
+      }
+    ]
+  },
+  {
+    "question_id": 50,
+    "query": "How does related-file retrieval use module dependencies and cross-file references?",
+    "section_index": 0,
+    "file": "src/devmate/services/context_retrieval.py",
+    "original_start": 376,
+    "original_end": 414,
+    "original_anchor": "related_paths.add(target)",
+    "match_count": 2,
+    "candidates": [
+      {
+        "anchor_start": 394,
+        "anchor_end": 394,
+        "anchor": "related_paths.add(target)",
+        "source_preview": "389: \n390:         source = dependency.get(\"source\")\n391:         target = dependency.get(\"target\")\n392: \n393:         if source == file_path and target:\n394:             related_paths.add(target)\n395: \n396:         elif target == file_path and source:\n397:             related_paths.add(source)\n398: \n399:     # Direct resolved cross-file references.\n400:     cross_file = _get_cross_file_analysis(analysis)\n401: \n402:     for reference in cross_file.get(\"references\", []):\n403:         source = (\n404:             reference.get(\"source\")"
+      },
+      {
+        "anchor_start": 410,
+        "anchor_end": 410,
+        "anchor": "related_paths.add(target)",
+        "source_preview": "405:             or reference.get(\"source_file\")\n406:         )\n407:         target = reference.get(\"target\")\n408: \n409:         if source == file_path and target:\n410:             related_paths.add(target)\n411: \n412:         elif target == file_path and source:\n413:             related_paths.add(source)\n414: \n415:     # Reverse import relationships.\n416:     for item in cross_file.get(\"imported_by\", []):\n417:         target = item.get(\"target_file\")\n418: \n419:         if target == file_path:\n420:             for reference in item.get(\"references\", []):"
+      }
+    ]
+  }
+]
