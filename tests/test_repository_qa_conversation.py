@@ -4,6 +4,19 @@ from unittest.mock import MagicMock
 from devmate.services.repository_qa import RepositoryQA
 from devmate.services.conversation_context import ConversationContext
 
+import pytest
+
+from devmate.services import repository_qa
+
+
+@pytest.fixture(autouse=True)
+def use_gemini_provider(monkeypatch):
+    monkeypatch.setattr(
+        repository_qa.settings,
+        "llm_provider",
+        "gemini",
+    )
+
 
 def test_followup_question_uses_conversation_history():
     retriever = MagicMock()
@@ -64,7 +77,14 @@ def test_followup_question_uses_conversation_history():
     second_prompt = client.models.generate_content.call_args_list[1].kwargs["contents"]
 
     assert "list_issues" in second_prompt
-    assert "Previous conversation" in second_prompt
+    assert "Conversation history" in second_prompt
+
+    assert "USER: Explain list_issues." in second_prompt
+
+    assert (
+        "ASSISTANT: The function is called by the issue retrieval tool."
+        in second_prompt
+    )
 
     assert result["status"] == "success"
 

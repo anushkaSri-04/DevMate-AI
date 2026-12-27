@@ -66,9 +66,9 @@ def get_qa_service():
     return _repository_qa
 
 
-# --------------------------------------------------
+
 # GITHUB TOOLS
-# --------------------------------------------------
+
 
 @mcp.tool()
 def list_repositories() -> list[dict]:
@@ -256,9 +256,9 @@ def ask_repository_question(
         flush=True,
     )
 
-    # ----------------------------------------------
+    
     # 1. CHECK REPOSITORY CACHE
-    # ----------------------------------------------
+    
 
     analysis = repository_cache.get_analysis(repository)
 
@@ -343,15 +343,15 @@ def ask_repository_question(
             flush=True,
         )
 
-    # ----------------------------------------------
+    
     # 2. INITIALIZE QA SERVICE
-    # ----------------------------------------------
+    
 
     qa = get_qa_service()
 
-    # ----------------------------------------------
+    
     # 3. HYBRID RETRIEVAL + EVIDENCE + GEMINI
-    # ----------------------------------------------
+    
 
     start = time.perf_counter()
 
@@ -379,9 +379,8 @@ def ask_repository_question(
     return result
 
 
-# --------------------------------------------------
+
 # START SERVER
-# --------------------------------------------------
 
 if __name__ == "__main__":
     print(

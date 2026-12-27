@@ -1,11 +1,9 @@
 
 "use strict";
 
-// ==================================================
 // CONFIGURATION
-// ==================================================
 
-const API_BASE = "/api";
+const API_BASE = "http://127.0.0.1:8000/api";
 
 const state = {
   repository: null,

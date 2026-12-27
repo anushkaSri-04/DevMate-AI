@@ -45,15 +45,26 @@ class ConversationContext:
         })
 
         # Keep only the most recent complete conversation turns.
-        self._sessions[session_id] = history[-(self.max_turns * 2):]
+       
 
     def get_history(
         self,
         session_id: str,
     ) -> list[dict[str, str]]:
-        """Return conversation history for a session."""
 
-        return list(self._sessions.get(session_id, []))
+        history = self._sessions.get(session_id, [])
+
+        return list(
+            history[-(self.max_turns * 2):]
+        )
+    def get_full_history(
+        self,
+        session_id: str,
+    ) -> list[dict[str, str]]:
+
+        return list(
+            self._sessions.get(session_id, [])
+        )
 
     def build_retrieval_query(
         self,

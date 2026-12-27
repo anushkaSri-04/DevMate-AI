@@ -177,10 +177,11 @@ class VectorStore:
         return len(chunks_to_store)
 
     def search(
-        self,
-        repository: str,
-        query_embedding: list[float],
-        top_k: int = 5,
+    self,
+    repository: str,
+    query_embedding: list[float],
+    top_k: int = 5,
+    allowed_ids: list[str] | None = None,
     ) -> list[dict[str, Any]]:
         """Retrieve semantically similar code chunks."""
 
@@ -204,6 +205,33 @@ class VectorStore:
                 "distances",
             ],
         )
+
+        if allowed_ids is not None and not allowed_ids:
+            return []
+
+        query_options = {}
+
+        if allowed_ids is not None:
+            allowed_ids = list(dict.fromkeys(allowed_ids))
+            query_options["ids"] = allowed_ids
+
+        result = collection.query(
+            query_embeddings=[query_embedding],
+            n_results=min(
+                top_k,
+                collection.count(),
+                len(allowed_ids)
+                if allowed_ids is not None
+                else top_k,
+            ),
+            include=[
+                "documents",
+                "metadatas",
+                "distances",
+            ],
+            **query_options,
+        )
+        
 
         matches = []
 

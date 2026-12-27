@@ -17,6 +17,12 @@ from devmate.services.vector_store import (
 )
 from devmate.services.repository_cache import repository_cache
 
+from pathlib import Path
+
+from devmate.config import settings
+from devmate.services.hierarchical_index import HierarchicalIndex
+from devmate.services.summary_service import SummaryService
+
 
 class RepositoryIndexer:
     """Retrieve, process, embed and index repository source code."""
@@ -33,6 +39,35 @@ class RepositoryIndexer:
         self.vector_store = VectorStore(
             persist_directory=persist_directory
         )
+
+        self.hierarchical_index = None
+
+        if settings.hierarchical_index_enabled:
+
+            hierarchy_directory = Path(
+                persist_directory
+            ).with_name(
+                Path(persist_directory).name + "_hierarchy"
+            )
+
+            self.hierarchical_index = HierarchicalIndex(
+                persist_directory=str(hierarchy_directory)
+            )
+
+            self.summary_service = None
+
+            if settings.hierarchical_index_enabled:
+
+                summary_directory = Path(
+                    persist_directory
+                ).with_name(
+                    Path(persist_directory).name + "_summaries"
+                )
+
+                self.summary_service = SummaryService(
+                    embedding_service=self.embedding_service,
+                    persist_directory=str(summary_directory),
+                )
 
     def index_repository(
         self,
@@ -133,9 +168,38 @@ class RepositoryIndexer:
             chunks=embedded_chunks,
         )
 
-        total_stored = self.vector_store.count_chunks(
-            repository
-        )
+        total_stored = self.vector_store.count_chunks(repository)
+
+        summary_stats = None
+
+        hierarchy_stats = None
+
+        if self.hierarchical_index is not None:
+
+            print("\n[5/5] Building hierarchical index...")
+
+            tree = self.hierarchical_index.build(
+                repository=repository,
+                chunks=chunks,
+                source_files=source_files,
+            )
+
+            hierarchy_stats = tree["stats"]
+
+            print("\n[6/6] Indexing summary embeddings...")
+
+            summary_stats = self.summary_service.index_summaries(
+                repository=repository,
+                tree=tree,
+            )
+
+            print("[SUMMARY] Statistics:", summary_stats)
+
+            print("\n===== HIERARCHICAL INDEX =====")
+
+            for key, value in hierarchy_stats.items():
+                print(f"{key}: {value}")
+
 
         result = {
             "repository": repository,
@@ -149,6 +213,8 @@ class RepositoryIndexer:
             "total_chunks_in_database": total_stored,
             "failed_files": retrieval_result["failed_files"],
             "truncated": retrieval_result["truncated"],
+            "hierarchy_stats": hierarchy_stats,
+            "summary_stats": summary_stats,
         }
 
         print("\n===== INDEXING COMPLETED =====")

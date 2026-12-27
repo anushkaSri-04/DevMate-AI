@@ -9,23 +9,39 @@ from devmate.services.context_retrieval import (
 from devmate.services.embedding_service import EmbeddingService
 from devmate.services.vector_store import VectorStore
 
+from devmate.config import settings
+from devmate.services.hierarchical_retriever import HierarchicalRetriever
+
 
 class HybridRetriever:
     """Combine AST-based lexical retrieval with vector similarity search."""
 
+    
     def __init__(
         self,
         embedding_service: EmbeddingService | None = None,
         vector_store: VectorStore | None = None,
+        enable_hierarchy: bool = False,
     ):
         self.embedding_service = (
             embedding_service or EmbeddingService()
         )
+
         self.vector_store = vector_store or VectorStore()
+
+        self.hierarchy_router = None
+
+        if enable_hierarchy:
+
+            self.hierarchy_router = HierarchicalRetriever(
+                persist_directory=(
+                    self.vector_store.persist_directory
+                )
+            )
 
     @staticmethod
     def _context_key(context: dict) -> tuple:
-        """Identify the same source-code section across retrieval methods."""
+        """Identify the same code section across retrieval methods."""
 
         return (
             context.get("file"),
@@ -33,11 +49,14 @@ class HybridRetriever:
             context.get("end_line"),
         )
 
+
+
     @staticmethod
     def _reciprocal_rank(rank: int, k: int = 60) -> float:
         """Calculate a Reciprocal Rank Fusion contribution."""
 
         return 1.0 / (k + rank)
+
 
     def retrieve(
         self,
@@ -49,6 +68,140 @@ class HybridRetriever:
         semantic_top_k: int = 10,
         rrf_k: int = 60,
     ) -> dict[str, Any]:
+
+        arguments = {
+            "analysis": analysis,
+            "source_files": source_files,
+            "query": query,
+            "repository": repository,
+            "max_contexts": max_contexts,
+            "semantic_top_k": semantic_top_k,
+            "rrf_k": rrf_k,
+        }
+
+        # Preserve the original retrieval method.
+        if (
+            self.hierarchy_router is None
+            or not query
+            or not query.strip()
+        ):
+            return self._retrieve_ranked(**arguments)
+
+        repository = repository or analysis.get("repository")
+
+        if not repository:
+            return self._retrieve_ranked(**arguments)
+
+        arguments["repository"] = repository
+
+        # Generate the query embedding exactly once.
+        query_embedding = self.embedding_service.embed_query(
+            query
+        )
+
+        arguments["query_embedding"] = query_embedding
+
+        scope = None
+
+        try:
+
+            scope = self.hierarchy_router.select_scope(
+                repository=repository,
+                query_embedding=query_embedding,
+                source_files=source_files,
+                top_modules=settings.hierarchical_top_modules,
+                top_files=settings.hierarchical_top_files,
+            )
+
+        except Exception as exc:
+
+            print(
+                f"[RAPTOR] Scope selection failed: "
+                f"{type(exc).__name__}",
+                flush=True,
+            )
+
+        # No valid hierarchy: use global retrieval.
+        if not scope:
+
+            print(
+                "[RAPTOR] Falling back to global retrieval.",
+                flush=True,
+            )
+
+            result = self._retrieve_ranked(**arguments)
+
+            result["hierarchy_used"] = False
+
+            return result
+
+        print(
+            "[RAPTOR] Running scoped hybrid retrieval.",
+            flush=True,
+        )
+
+        try:
+
+            result = self._retrieve_ranked(
+                **arguments,
+                allowed_files=scope["selected_files"],
+                allowed_chunk_ids=scope["allowed_chunk_ids"],
+            )
+
+            minimum_contexts = min(2, max_contexts)
+
+            sufficient = (
+                result["total_contexts"] >= minimum_contexts
+                and result["semantic_results"] > 0
+            )
+
+            if sufficient:
+
+                result["hierarchy_used"] = True
+                result["hierarchy_scope"] = scope
+
+                result["retrieval_method"] = (
+                    "hierarchical_hybrid_rrf"
+                )
+
+                return result
+
+        except Exception as exc:
+
+            print(
+                f"[RAPTOR] Scoped retrieval failed: "
+                f"{type(exc).__name__}",
+                flush=True,
+            )
+
+        print(
+            "[RAPTOR] Falling back to global retrieval.",
+            flush=True,
+        )
+
+        result = self._retrieve_ranked(**arguments)
+
+        result["hierarchy_used"] = False
+        result["hierarchy_scope"] = scope
+
+        return result
+
+
+    
+    def _retrieve_ranked(
+        self,
+        analysis: dict[str, Any],
+        source_files: list[dict[str, Any]],
+        query: str,
+        repository: str | None = None,
+        max_contexts: int = 10,
+        semantic_top_k: int = 10,
+        rrf_k: int = 60,
+        query_embedding: list[float] | None = None,
+        allowed_files: list[str] | None = None,
+        allowed_chunk_ids: list[str] | None = None,
+    ) -> dict[str, Any]:
+
         """
         Retrieve and rank code using lexical and semantic search.
 
@@ -85,6 +238,15 @@ class HybridRetriever:
         # 1. Existing lexical and contextual retrieval
         # ----------------------------------------------------
 
+        # if allowed_files is not None:
+        #     allowed_file_set = set(allowed_files)
+
+        #     source_files = [
+        #         file
+        #         for file in source_files
+        #         if file.get("path") in allowed_file_set
+        #     ]
+        
         lexical_package = build_context_package(
             analysis=analysis,
             source_files=source_files,
@@ -94,16 +256,34 @@ class HybridRetriever:
 
         lexical_contexts = lexical_package["code_context"]
 
+        # if allowed_files is not None:
+        #     allowed_file_set = set(allowed_files)
+        #
+        #     lexical_contexts = [
+        #         context
+        #         for context in lexical_contexts
+        #         if context.get("file") in allowed_file_set
+        #     ]
+
         # ----------------------------------------------------
         # 2. Semantic retrieval through ChromaDB
         # ----------------------------------------------------
 
-        query_embedding = self.embedding_service.embed_query(query)
+        if query_embedding is None:
+            query_embedding = self.embedding_service.embed_query(
+                query
+            )
+
+        search_options = {}
+
+        if allowed_chunk_ids is not None:
+            search_options["allowed_ids"] = allowed_chunk_ids
 
         semantic_results = self.vector_store.search(
             repository=repository,
             query_embedding=query_embedding,
             top_k=semantic_top_k,
+            **search_options,
         )
 
         source_contexts = {}

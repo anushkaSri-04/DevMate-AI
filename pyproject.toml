@@ -17,6 +17,7 @@ dependencies = [
     "google-genai>=1.0,<2.0",
     "fastapi>=0.115,<1.0",
     "uvicorn[standard]>=0.30",
+    "ollama>=0.6.5,<1.0",
 ]
 
 [project.optional-dependencies]

@@ -2,6 +2,18 @@ from unittest.mock import MagicMock
 
 from devmate.services.repository_qa import RepositoryQA
 
+import pytest
+
+from devmate.services import repository_qa
+
+
+@pytest.fixture(autouse=True)
+def use_gemini_provider(monkeypatch):
+    monkeypatch.setattr(
+        repository_qa.settings,
+        "llm_provider",
+        "gemini",
+    )
 
 def test_repository_qa_success():
 
